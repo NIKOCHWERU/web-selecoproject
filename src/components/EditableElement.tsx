@@ -1613,7 +1613,16 @@ export function EditableSection({
     };
   }, [showToolbar]);
 
-  const customStyle = content?.styles?.[`section.${id}`] || {};
+  const [isInIframe, setIsInIframe] = useState<boolean>(false);
+
+  useEffect(() => {
+    setIsInIframe(typeof window !== 'undefined' && window.parent !== window);
+  }, []);
+
+  const customStyle: Record<string, any> = {
+    ...(content?.styles?.[id] || {}),
+    ...(content?.styles?.[`section.${id}`] || {}),
+  };
 
   const updateSectionStyle = (prop: string, val: any) => {
     setContent((prev: any) => {
@@ -1642,9 +1651,21 @@ export function EditableSection({
     });
   };
 
+  const bgVal = customStyle.bg || customStyle.backgroundColor;
+  const textVal = customStyle.textColor || customStyle.color;
+
   const appliedStyle: React.CSSProperties = {
-    ...(customStyle.backgroundColor ? { backgroundColor: customStyle.backgroundColor } : {}),
+    ...(bgVal ? { backgroundColor: bgVal } : {}),
+    ...(textVal ? { color: textVal } : {}),
     ...(customStyle.padding ? { padding: customStyle.padding } : {}),
+    ...(customStyle.paddingY ? { paddingTop: customStyle.paddingY, paddingBottom: customStyle.paddingY } : {}),
+    ...(customStyle.paddingX ? { paddingLeft: customStyle.paddingX, paddingRight: customStyle.paddingX } : {}),
+    ...(customStyle.marginY ? { marginTop: customStyle.marginY, marginBottom: customStyle.marginY } : {}),
+    ...(customStyle.borderRadius ? { borderRadius: customStyle.borderRadius } : {}),
+    ...(customStyle.boxShadow && customStyle.boxShadow !== 'none' ? { boxShadow: customStyle.boxShadow } : {}),
+    ...(customStyle.textAlign ? { textAlign: customStyle.textAlign as any } : {}),
+    ...(customStyle.fontFamily === 'serif' ? { fontFamily: 'var(--font-playfair), Georgia, serif' } : customStyle.fontFamily === 'sans' ? { fontFamily: 'var(--font-inter), sans-serif' } : {}),
+    ...(customStyle.bgImage ? { backgroundImage: `linear-gradient(rgba(10,20,32,0.72), rgba(10,20,32,0.72)), url(${customStyle.bgImage})`, backgroundSize: 'cover', backgroundPosition: 'center' } : {}),
   };
 
   if (!isEditMode) {
@@ -1664,19 +1685,21 @@ export function EditableSection({
       onMouseLeave={() => setIsHovered(false)}
       ref={toolbarRef}
     >
-      {/* Elementor Section Outline */}
-      <div 
-        className={`absolute inset-0 pointer-events-none transition-all duration-150 z-20 ${
-          showToolbar 
-            ? 'border-2 border-amber-400/90' 
-            : isHovered 
-            ? 'border border-dashed border-amber-400/50' 
-            : 'border-0'
-        }`}
-      />
+      {/* Elementor Section Outline (only in standalone edit-view, parent iframe handles wrapper selection) */}
+      {!isInIframe && (
+        <div 
+          className={`absolute inset-0 pointer-events-none transition-all duration-150 z-20 ${
+            showToolbar 
+              ? 'border-2 border-amber-400/90' 
+              : isHovered 
+              ? 'border border-dashed border-amber-400/50' 
+              : 'border-0'
+          }`}
+        />
+      )}
 
-      {/* Elementor Section Header Handle Bar */}
-      {isHovered && (
+      {/* Elementor Section Header Handle Bar (only in standalone edit-view) */}
+      {!isInIframe && isHovered && (
         <div className="absolute top-2 left-1/2 -translate-x-1/2 z-40 flex items-center gap-1.5 bg-slate-900/95 text-white text-xs px-3.5 py-1.5 rounded shadow-2xl border border-amber-400/60 animate-fade-in">
           <Layout className="w-3.5 h-3.5 text-amber-400" />
           <span className="font-bold text-amber-300 uppercase tracking-wide text-xs">{name}</span>
