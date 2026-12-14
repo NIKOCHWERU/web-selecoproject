@@ -28,12 +28,12 @@ export default function RetainerSection() {
   }, []);
 
   const defaultRetainerServices = [
-    'Konsultasi bisnis dan perizinan rutin via telepon, WhatsApp, atau tatap muka',
-    'Review dan penyusunan draf perjanjian kerja sama komersial',
-    'Penyusunan dan pembaruan Peraturan Perusahaan serta kontrak kerja',
-    'Pemantauan masa berlaku NIB, izin operasional, dan pelaporan LKPM OSS RBA',
-    'Pendampingan pajak bulanan, dokumen TKA, dan perizinan pertanahan',
-    'Audit kepatuhan berkala agar terhindar dari sanksi administratif',
+    'Konsultasi dan pendampingan terkait kebutuhan bisnis serta perizinan melalui telepon, WhatsApp, maupun pertemuan langsung.',
+    'Penelaahan, penyusunan, dan penyempurnaan rancangan perjanjian kerja sama komersial.',
+    'Penyusunan dan pembaruan Peraturan Perusahaan serta dokumen perjanjian kerja.',
+    'Pemantauan masa berlaku NIB, izin operasional, serta kewajiban pelaporan LKPM melalui sistem OSS RBA.',
+    'Pendampingan administrasi perpajakan berkala, dokumentasi tenaga kerja asing, serta kebutuhan administrasi pertanahan.',
+    'Evaluasi kepatuhan secara berkala untuk mengidentifikasi potensi risiko dan meminimalkan kemungkinan sanksi administratif.',
   ];
 
   const retainerServices =
@@ -66,14 +66,14 @@ export default function RetainerSection() {
               <h3 className="text-lg font-bold text-white mb-1">
                 <EditableText
                   fieldPath="retainer.ctaTitle"
-                  fallback="Skema Retainer yang Pas untuk Skala Perusahaan Anda"
+                  fallback="Skema Retainer yang Disesuaikan dengan Kebutuhan Korporasi Anda"
                   label="Judul CTA Retainer"
                 />
               </h3>
               <p className="text-xs md:text-sm text-slate-300 leading-relaxed">
                 <EditableText
                   fieldPath="retainer.ctaSubtitle"
-                  fallback="Sampaikan kebutuhan bulanan tim Anda, kami siapkan proposal ruang lingkup kerja tertulis."
+                  fallback="Sampaikan kebutuhan operasional dan prioritas perusahaan Anda. Kami akan menyusun proposal kerja sama yang memuat ruang lingkup layanan, mekanisme pendampingan, serta skema biaya secara tertulis."
                   label="Subjudul CTA Retainer"
                 />
               </p>
@@ -85,7 +85,7 @@ export default function RetainerSection() {
             <span className="inline-block px-3 py-1 rounded-full bg-[#dfa82e]/15 border border-[#dfa82e]/30 text-[#dfa82e] text-xs font-bold uppercase tracking-widest mb-3">
               <EditableText
                 fieldPath="retainer.badge"
-                fallback="Program Retainer Bulanan"
+                fallback="Layanan Retainer Korporasi"
                 label="Badge Retainer"
               />
             </span>
@@ -93,7 +93,7 @@ export default function RetainerSection() {
             <h2 className="text-2xl md:text-3xl font-bold mb-4 text-white leading-snug">
               <EditableText
                 fieldPath="retainer.title"
-                fallback="Tim Legal Siap Pakai, Tanpa Membentuk Divisi Internal."
+                fallback="Dukungan Profesional Terintegrasi, Tanpa Perlu Membentuk Divisi Internal."
                 label="Judul Retainer"
               />
             </h2>
@@ -101,7 +101,7 @@ export default function RetainerSection() {
             <p className="text-sm md:text-base leading-relaxed mb-6 text-slate-300">
               <EditableText
                 fieldPath="retainer.subtitle"
-                fallback="Satu perjanjian bulanan memberi akses langsung ke konsultan perizinan, pajak, imigrasi, pertanahan, dan ketenagakerjaan dengan biaya yang pasti."
+                fallback="Melalui satu perjanjian kerja sama bulanan, perusahaan Anda memperoleh akses terhadap pendampingan profesional di bidang hukum, perizinan, perpajakan, keimigrasian, pertanahan, serta ketenagakerjaan dengan skema biaya yang terencana dan transparan."
                 label="Subjudul Retainer"
                 multiline={true}
               />
@@ -134,7 +134,7 @@ export default function RetainerSection() {
             >
               <EditableText
                 fieldPath="retainer.ctaButtonText"
-                fallback="Minta Proposal Retainer"
+                fallback="Ajukan Proposal Retainer"
                 label="Tombol Retainer"
               />
               <ArrowRight size={15} />

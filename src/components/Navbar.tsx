@@ -52,10 +52,10 @@ export default function Navbar() {
 
   const defaultNavLinks = [
     { name: 'Beranda', href: '/' },
-    { name: 'Tentang Kami', href: '/tentang' },
-    { name: 'Layanan', href: '/layanan' },
-    { name: 'Insight', href: '/insight' },
-    { name: 'Kontak', href: '/kontak' },
+    { name: 'Profile Perusahaan', href: '/tentang' },
+    { name: 'Layanan Profesional', href: '/layanan' },
+    { name: 'Pusat Informasi', href: '/insight' },
+    { name: 'Hubungi Kami', href: '/kontak' },
   ];
 
   const navLinks = content?.navbar?.links || defaultNavLinks;
@@ -136,7 +136,7 @@ export default function Navbar() {
           >
             <EditableText
               fieldPath="global.consultationText"
-              fallback="Konsultasi Gratis"
+              fallback="Konsultasi Sekarang"
               label="Teks Tombol Konsultasi"
               linkPath="global.consultationUrl"
               fallbackLink="/kontak"
@@ -204,7 +204,7 @@ export default function Navbar() {
             >
               <EditableText
                 fieldPath="global.consultationText"
-                fallback="Konsultasi Gratis"
+                fallback="Konsultasi Sekarang"
                 label="Tombol Konsultasi Mobile"
                 linkPath="global.consultationUrl"
                 fallbackLink="/kontak"

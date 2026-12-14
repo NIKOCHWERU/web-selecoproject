@@ -30,10 +30,11 @@ export default function MaintenancePage({ content }: MaintenancePageProps) {
   const address = content?.global?.address || 'Jl.M.H Thamrin No. 9 Lt 12, Kebon Sirih Menteng, DKI Jakarta, 10340';
   
   const siteMode = content?.siteMode;
-  const title = siteMode?.title || 'Website Resmi Seleco Sedang Dalam Pengembangan';
-  const subtitle = siteMode?.subtitle || 'Kami sedang mempersiapkan sistem dan direktori layanan konsultan korporasi terbaik untuk Anda. Untuk konsultasi perizinan, imigrasi, pajak, pertanahan, atau SDM, tim konsultan Seleco tetap aktif melayani Anda via WhatsApp dan Email resmi.';
-  const badgeText = siteMode?.badgeText || 'Website Dalam Pengembangan';
-  const estimatedDate = siteMode?.estimatedDate || 'Segera Hadir (Coming Soon)';
+  const title = siteMode?.title || 'Website Kami Sedang Dalam Tahap Pemeliharaan';
+  const subtitle = siteMode?.subtitle || 'Sehubungan dengan proses pemeliharaan dan pembaruan sistem, beberapa informasi pada direktori layanan belum dapat diakses sementara waktu. Pelayanan konsultasi tetap berjalan melalui WhatsApp dan email resmi untuk memenuhi kebutuhan Anda.';
+  const badgeText = siteMode?.badgeText || 'Pemberitahuan Pemeliharaan Website';
+  const estimatedDate = siteMode?.estimatedDate || 'Layanan Digital Segera Tersedia Kembali';
+  const whatsappText = siteMode?.whatsappText || 'Hubungi Tim Konsultan';
 
   const waUrl = `https://wa.me/${whatsappNumber}?text=Halo%20Seleco,%20saya%20ingin%20berkonsultasi%20mengenai%20layanan%20konsultan%20dan%20perizinan%20usaha.`;
 
@@ -96,7 +97,7 @@ export default function MaintenancePage({ content }: MaintenancePageProps) {
             className="w-full sm:w-auto px-8 py-4 bg-gradient-to-r from-[#d4a024] to-[#b88917] hover:brightness-110 text-slate-950 font-bold text-sm tracking-wide rounded-2xl transition-all shadow-amber-500/20 hover:scale-[1.02] flex items-center justify-center gap-2.5"
           >
             <MessageCircle className="w-5 h-5 fill-current" />
-            <span>Konsultasi WhatsApp</span>
+            <span>{whatsappText}</span>
           </a>
 
           <a

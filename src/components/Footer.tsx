@@ -65,14 +65,14 @@ export default function Footer() {
               {isEditMode ? (
                 <EditableText
                   fieldPath="footer.description"
-                  fallback="SELECO (Sedana Legal Consultant) dikelola oleh PT SELECO SWAKARYA NUSANTARA, konsultan bisnis korporasi di Jakarta Pusat yang menyatukan perizinan usaha, keimigrasian, perpajakan, pertanahan, dan ketenagakerjaan dalam satu layanan terintegrasi untuk klien di seluruh Indonesia. #YouBetterWithUs"
+                  fallback="Sebagai bagian dari PT SELECO SWAKARYA NUSANTARA, SELECO (Sedana Legal Consultant) menghadirkan layanan konsultasi bisnis korporasi yang komprehensif dan terintegrasi. Berbasis di Jakarta Pusat, kami menyatukan keahlian di bidang perizinan usaha, keimigrasian, perpajakan, pertanahan, serta ketenagakerjaan untuk mendukung kebutuhan klien di seluruh Indonesia. #YouBetterWithUs"
                   label="Deskripsi Footer"
                   multiline={true}
                 />
               ) : (
                 (
                   content?.footer?.description ||
-                  'SELECO (Sedana Legal Consultant) dikelola oleh PT SELECO SWAKARYA NUSANTARA, konsultan bisnis korporasi di Jakarta Pusat yang menyatukan perizinan usaha, keimigrasian, perpajakan, pertanahan, dan ketenagakerjaan dalam satu layanan terintegrasi untuk klien di seluruh Indonesia. #YouBetterWithUs'
+                  'Sebagai bagian dari PT SELECO SWAKARYA NUSANTARA, SELECO (Sedana Legal Consultant) menghadirkan layanan konsultasi bisnis korporasi yang komprehensif dan terintegrasi. Berbasis di Jakarta Pusat, kami menyatukan keahlian di bidang perizinan usaha, keimigrasian, perpajakan, pertanahan, serta ketenagakerjaan untuk mendukung kebutuhan klien di seluruh Indonesia. #YouBetterWithUs'
                 )
                   .split(/(#YouBetterWithUs)/g)
                   .map((part: string, i: number) =>
@@ -170,7 +170,7 @@ export default function Footer() {
             <h4 className="text-xl font-bold mb-6 text-[#dfa82e]">Kantor Pusat</h4>
             <div className="space-y-4 text-sm text-slate-300">
               <div>
-                <p className="font-bold text-white mb-1">PT SELECO SWAKARYA NUSANTARA</p>
+                <p className="font-bold text-white mb-1">{(global as any)?.companyName || 'PT. SELECO SWAKARYA NUSANTARA'}</p>
                 <p className="leading-relaxed">
                   <EditableText
                     fieldPath="global.address"

@@ -89,20 +89,20 @@ function LayananContent() {
           <div className="flex flex-col lg:flex-row lg:items-end justify-between gap-6">
             <div>
               <div className="inline-flex items-center gap-2 px-3 py-1 bg-[#dfa82e]/20 border border-[#dfa82e]/40 rounded-full text-[#dfa82e] text-xs font-bold uppercase tracking-widest mb-3">
-                <Building2 className="w-3.5 h-3.5" /> LIMA BIDANG, SATU SOLUSI TERINTEGRASI
+                <Building2 className="w-3.5 h-3.5" /> Satu Direktori untuk Beragam Kebutuhan Bisnis
               </div>
               <h1 className="text-2xl sm:text-3xl md:text-4xl font-bold text-white leading-tight uppercase">
-                {totalServices} Layanan Legal &amp; Korporasi dalam Satu Direktori
+                Temukan {totalServices} Layanan Legal dan Korporasi
               </h1>
               <div className="w-16 h-1 bg-[#dfa82e] mt-4 mb-4" />
               <p className="text-sm md:text-base text-slate-200 max-w-2xl leading-relaxed font-light">
-                Temukan layanan yang Anda butuhkan di lima bidang: Perizinan OSS RBA, Keimigrasian &amp; TKA, Perpajakan, Pertanahan, dan SDM. Tidak menemukan yang dicari? Tim kami siap membantu.
+                Temukan solusi yang relevan melalui lima kategori layanan utama, yaitu Perizinan OSS RBA, Keimigrasian &amp; TKA, Perpajakan, Pertanahan, serta Ketenagakerjaan &amp; SDM. Apabila kebutuhan Anda belum tercantum, tim kami siap membantu mengidentifikasi solusi yang tepat.
               </p>
             </div>
             <div className="flex flex-col gap-2 text-center shrink-0">
               <div className="bg-white/10 border border-white/20 rounded-xl px-6 py-3">
                 <p className="text-2xl sm:text-3xl font-extrabold text-[#dfa82e]">{totalServices}</p>
-                <p className="text-xs text-slate-300 uppercase tracking-wider font-semibold mt-0.5">Layanan Tersedia</p>
+                <p className="text-xs text-slate-300 uppercase tracking-wider font-semibold mt-0.5">Pilihan Layanan Profesional</p>
               </div>
             </div>
           </div>

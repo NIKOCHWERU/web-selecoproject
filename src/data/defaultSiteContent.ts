@@ -2,6 +2,7 @@ export interface SiteContent {
   global: {
     brandName: string;
     brandTagline: string;
+    companyName?: string;
     logo?: string;
     whatsappNumber: string;
     whatsappDisplay: string;
@@ -9,10 +10,17 @@ export interface SiteContent {
     email: string;
     address: string;
     consultationUrl: string;
+    consultationText?: string;
     badgeText: string;
     totalServices: string;
     litigationCount: string;
+    litigationLabel?: string;
     ossLicenseCount: string;
+    ossLicenseLabel?: string;
+    trustStat3Number?: string;
+    trustStat3Label?: string;
+    trustStat4Number?: string;
+    trustStat4Label?: string;
   };
   hero: {
     topBadge: string;

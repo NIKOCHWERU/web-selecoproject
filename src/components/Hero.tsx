@@ -57,7 +57,7 @@ export default function Hero() {
         <span className="inline-block px-3.5 py-1 rounded-full bg-[#dfa82e]/20 border border-[#dfa82e]/40 text-[#dfa82e] text-[11px] font-bold uppercase tracking-widest mb-4">
           <EditableText
             fieldPath="hero.topBadge"
-            fallback="Lima Bidang, Satu Tim Terpadu"
+            fallback="Satu Mitra untuk Beragam Kebutuhan Profesional"
             label="Label Atas Hero"
           />
         </span>
@@ -65,13 +65,13 @@ export default function Hero() {
         <h1 className="text-2xl sm:text-3xl md:text-4xl lg:text-[2.75rem] font-bold mb-4 leading-[1.18] tracking-tight uppercase font-sans text-white max-w-4xl">
           <EditableText
             fieldPath="hero.headlinePart1"
-            fallback="Satu Mitra Konsultan untuk Semua Kebutuhan Bisnis Anda,"
+            fallback="Solusi Terintegrasi untuk Mendukung Kebutuhan Hukum dan Bisnis Anda"
             label="Judul Bagian 1"
           />{' '}
           <span className="text-[#dfa82e]">
             <EditableText
               fieldPath="hero.headlineItalic"
-              fallback="di Seluruh Indonesia."
+              fallback="di Seluruh Indonesia"
               label="Judul Accent"
             />
           </span>
@@ -81,14 +81,14 @@ export default function Hero() {
           {isEditMode ? (
             <EditableText
               fieldPath="hero.subheadline"
-              fallback="Layanan komprehensif dan terintegrasi untuk perizinan, imigrasi, pajak, pertanahan, dan ketenagakerjaan. Dapatkan langkah yang lebih efektif dan hasil yang pasti bersama SELECO, sebab #YouBetterWithUs."
+              fallback="SELECO menghadirkan layanan profesional yang komprehensif dan terintegrasi dalam bidang hukum, perizinan, keimigrasian, perpajakan, pertanahan, serta pengembangan sumber daya manusia. Dengan pendekatan strategis dan berorientasi pada kebutuhan klien, SELECO menjadi mitra terpercaya dalam menghadirkan solusi yang tepat, efektif, dan berkelanjutan. #YouBetterWithUs"
               label="Subjudul Hero"
               multiline={true}
             />
           ) : (
             (
               hero?.subheadline ||
-              'Layanan komprehensif dan terintegrasi untuk perizinan, imigrasi, pajak, pertanahan, dan ketenagakerjaan. Dapatkan langkah yang lebih efektif dan hasil yang pasti bersama SELECO, sebab #YouBetterWithUs.'
+              'SELECO menghadirkan layanan profesional yang komprehensif dan terintegrasi dalam bidang hukum, perizinan, keimigrasian, perpajakan, pertanahan, serta pengembangan sumber daya manusia. Dengan pendekatan strategis dan berorientasi pada kebutuhan klien, SELECO menjadi mitra terpercaya dalam menghadirkan solusi yang tepat, efektif, dan berkelanjutan. #YouBetterWithUs'
             )
               .split(/(#YouBetterWithUs)/g)
               .map((part: string, i: number) =>
@@ -148,11 +148,11 @@ export default function Hero() {
         <div className="mt-10 pt-6 border-t border-white/15 flex flex-wrap gap-x-6 gap-y-2 text-xs text-slate-200">
           {(
             hero?.featurePills || [
-              'Perizinan Usaha & OSS',
-              'Keimigrasian & TKA',
+              'Perizinan Usaha & Legalitas',
+              'Keimigrasian & Tenaga Kerja Asing',
               'Perpajakan Korporasi',
-              'Pertanahan & BPN',
-              'Ketenagakerjaan & SDM',
+              'Pertanahan & Administrasi Pertanahan',
+              'Ketenagakerjaan & Pengembangan SDM',
             ]
           ).map((pill, idx) => (
             <span key={idx} className="inline-flex items-center gap-2 font-medium">

@@ -46,45 +46,45 @@ export default function ServicesSection() {
   const defaultPillars = [
     {
       id: 'perizinan',
-      name: 'Konsultan Perizinan',
+      name: 'Konsultasi Legalitas dan Perizinan',
       count: '242 Layanan',
-      description: 'Pendirian PT, CV, dan PMA; NIB dan Sertifikat Standar OSS RBA; PB UMKU; izin sektoral, BPOM, Halal, dan SNI.',
+      description: 'Layanan pendirian badan usaha PT, CV, dan PMA, pengurusan legalitas melalui OSS RBA, PB UMKU, serta pemenuhan perizinan sektoral dan sertifikasi BPOM, Halal, dan SNI.',
       linkText: 'Lihat 242 Layanan Perizinan',
       linkUrl: '/layanan?cat=perizinan',
       iconName: 'FileCheck',
     },
     {
       id: 'imigrasi',
-      name: 'Konsultan Imigrasi',
+      name: 'Konsultasi Keimigrasian dan TKA',
       count: '36 Layanan',
-      description: 'Visa bisnis dan investor, KITAS/ITAS kerja, ITAP, RPTKA, paspor, dan dokumen keimigrasian WNA.',
+      description: 'Pendampingan visa bisnis dan investor, KITAS/ITAS kerja, ITAP, RPTKA, paspor, serta pemenuhan dokumen keimigrasian bagi WNA.',
       linkText: 'Lihat 36 Layanan Imigrasi',
       linkUrl: '/layanan?cat=imigrasi',
       iconName: 'Globe',
     },
     {
       id: 'pajak',
-      name: 'Konsultan Pajak',
+      name: 'Konsultasi Perpajakan Korporasi',
       count: '86 Layanan',
-      description: 'Perencanaan pajak badan, SPT Masa dan Tahunan, restitusi, serta pendampingan pemeriksaan pajak.',
+      description: 'Pendampingan perencanaan pajak badan, pelaporan SPT Masa dan Tahunan, pengajuan restitusi, serta pendampingan dalam proses pemeriksaan pajak.',
       linkText: 'Lihat 86 Layanan Pajak',
       linkUrl: '/layanan?cat=pajak',
       iconName: 'Receipt',
     },
     {
       id: 'pertanahan',
-      name: 'Konsultan Pertanahan',
+      name: 'Konsultasi Pertanahan dan Properti',
       count: '45 Layanan',
-      description: 'Sertifikat SHM, HGB, HGU; pengecekan keabsahan; balik nama; roya hak tanggungan; KKPR; PBG dan SLF.',
+      description: 'Pendampingan pengurusan SHM, HGB, dan HGU, pemeriksaan keabsahan sertifikat, balik nama, roya hak tanggungan, KKPR, serta pengurusan PBG dan SLF.',
       linkText: 'Lihat 45 Layanan Pertanahan',
       linkUrl: '/layanan?cat=pertanahan',
       iconName: 'Landmark',
     },
     {
       id: 'sdm',
-      name: 'Konsultan SDM',
+      name: 'Konsultasi Ketenagakerjaan dan SDM',
       count: '36 Layanan',
-      description: 'Peraturan Perusahaan, PKB, struktur dan skala upah, kontrak PKWT/PKWTT, kepatuhan BPJS, dan audit ketenagakerjaan.',
+      description: 'Pendampingan penyusunan Peraturan Perusahaan, PKB, struktur dan skala upah, kontrak PKWT/PKWTT, kepatuhan BPJS, serta audit ketenagakerjaan.',
       linkText: 'Lihat 36 Layanan SDM',
       linkUrl: '/layanan?cat=sdm',
       iconName: 'Users',
@@ -111,14 +111,14 @@ export default function ServicesSection() {
             <span className="inline-block px-3.5 py-1 rounded-full bg-[#dfa82e]/15 border border-[#dfa82e]/30 text-[#b88917] text-xs font-bold uppercase tracking-widest mb-3">
               <EditableText
                 fieldPath="services.badge"
-                fallback="Bidang Praktik"
+                fallback="Bidang Layanan"
                 label="Badge Layanan"
               />
             </span>
             <h2 className="text-2xl md:text-4xl font-bold mb-3 uppercase tracking-wide text-[#0a1420]">
               <EditableText
                 fieldPath="services.title"
-                fallback="Lima Bidang, Satu Solusi Terintegrasi"
+                fallback="Lima Keahlian, Satu Solusi Terintegrasi"
                 label="Judul Layanan"
               />
             </h2>
@@ -126,7 +126,7 @@ export default function ServicesSection() {
             <p className="text-sm md:text-base max-w-2xl mx-auto text-gray-600 mb-6">
               <EditableText
                 fieldPath="services.subtitle"
-                fallback="Kebutuhan legal perusahaan saling terkait. Karena itu kami menanganinya bersama, bukan terpisah-pisah."
+                fallback="Melalui sinergi keahlian lintas bidang, kami menghadirkan standar pendampingan profesional yang komprehensif guna memperkuat fondasi hukum, menjaga kepatuhan, dan mendukung pertumbuhan bisnis berkelanjutan."
                 label="Subjudul Layanan"
                 multiline={true}
               />
@@ -235,19 +235,19 @@ export default function ServicesSection() {
               <div className="max-w-xl">
                 <div className="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-[#dfa82e]/15 border border-[#dfa82e]/30 text-[#dfa82e] text-xs font-bold uppercase tracking-widest mb-3">
                   <Search size={13} />
-                  Direktori Lengkap &amp; Pencarian Terpadu
+                  Direktori Layanan Terintegrasi
                 </div>
                 <h3 className="text-xl md:text-2xl font-bold text-white mb-2">
                   <EditableText
                     fieldPath="services.ctaBannerTitle"
-                    fallback="Kasus Anda Butuh Penanganan Khusus?"
+                    fallback="Memerlukan Pendampingan Khusus?"
                     label="Judul Banner CTA Layanan"
                   />
                 </h3>
                 <p className="text-slate-300 text-sm leading-relaxed">
                   <EditableText
                     fieldPath="services.ctaBannerSubtitle"
-                    fallback="Kirim ringkasan bidang usaha dan lokasi proyek Anda. Kami cek KBLI dan instansi terkait, lalu beri langkah paling efektif."
+                    fallback="Sampaikan informasi mengenai bidang usaha dan lokasi proyek Anda. Tim kami akan melakukan penelaahan KBLI serta mengidentifikasi instansi berwenang untuk memberikan rekomendasi langkah penanganan yang tepat."
                     label="Subjudul Banner CTA Layanan"
                     multiline={true}
                   />
@@ -262,7 +262,7 @@ export default function ServicesSection() {
                       type="text"
                       value={searchQuery}
                       onChange={(e) => setSearchQuery(e.target.value)}
-                      placeholder="Cari layanan (misal: OSS, KITAS, SPT, PBG, PKB)..."
+                      placeholder="Cari layanan berdasarkan kebutuhan Anda (misalnya: OSS, KITAS, SPT, PBG, atau PKB)..."
                       className="w-full pl-10 pr-4 py-3.5 rounded-xl bg-[#142740] border border-white/15 focus:border-[#dfa82e] text-white placeholder-slate-400 focus:outline-none text-sm"
                     />
                   </div>
@@ -271,7 +271,7 @@ export default function ServicesSection() {
                     className="px-6 py-3.5 rounded-xl bg-[#dfa82e] text-[#0a1420] hover:bg-white font-bold text-xs uppercase tracking-widest transition-all flex items-center justify-center gap-2 shrink-0 shadow-md cursor-pointer"
                   >
                     <Search size={15} />
-                    Cari Layanan
+                    Temukan Layanan
                   </button>
                 </form>
               </div>
@@ -279,7 +279,7 @@ export default function ServicesSection() {
 
             <div className="mt-5 pt-4 border-t border-white/10 flex flex-wrap justify-between items-center gap-3 text-xs">
               <span className="text-slate-300">
-                Tersedia {totalServices} Layanan di 5 Bidang Praktik (242 Perizinan · 36 Imigrasi · 86 Pajak · 45 Pertanahan · 36 SDM)
+                Tersedia {totalServices} Layanan dalam 5 Bidang Keahlian (242 Perizinan · 36 Keimigrasian · 86 Perpajakan · 45 Pertanahan · 36 SDM)
               </span>
               <a
                 href={`https://wa.me/${waNum}?text=${encodeURIComponent('Halo SELECO, saya ingin berkonsultasi mengenai kebutuhan perizinan dan layanan korporasi.')}`}
@@ -290,7 +290,7 @@ export default function ServicesSection() {
                 <Phone size={14} />
                 <EditableText
                   fieldPath="services.ctaBannerButtonText"
-                  fallback="Chat Konsultan via WhatsApp"
+                  fallback="Konsultasikan Kebutuhan Anda via WhatsApp"
                   label="Tombol Banner CTA Layanan"
                 />
               </a>

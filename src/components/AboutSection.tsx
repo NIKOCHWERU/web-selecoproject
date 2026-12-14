@@ -11,20 +11,20 @@ export default function AboutSection({ showMoreLink = false }: { showMoreLink?: 
 
   const values = about?.values || [
     {
-      title: 'Patuh Prosedur',
-      description: 'Setiap berkas disusun sesuai undang-undang dan aturan pelaksana yang berlaku.',
+      title: 'Kepatuhan Regulasi',
+      description: 'Setiap dokumen dan proses layanan disusun berdasarkan ketentuan hukum serta regulasi yang berlaku.',
     },
     {
-      title: 'Rencana Terukur',
-      description: 'Urutan izin, persyaratan teknis, dan potensi hambatan kami petakan sebelum pengajuan.',
+      title: 'Perencanaan Strategis.',
+      description: 'Setiap tahapan perizinan, persyaratan teknis, dan potensi kendala dipetakan secara sistematis sebelum proses pengajuan dilakukan.',
     },
     {
-      title: 'Transparan & Berkala',
-      description: 'Status tiap tahap dilaporkan rutin, dan biaya resmi (PNBP) maupun jasa konsultan dirinci tertulis sejak awal.',
+      title: 'Transparansi dan Akuntabilitas.',
+      description: 'Setiap perkembangan pekerjaan dilaporkan secara berkala, disertai rincian biaya resmi (PNBP) dan jasa konsultasi secara tertulis sejak awal kerja sama.',
     },
     {
-      title: 'Data Aman',
-      description: 'Akta, laporan keuangan, dan berkas internal Anda dijaga dengan prosedur kerahasiaan ketat.',
+      title: 'Perlindungan Data dan Kerahasiaan.',
+      description: 'Seluruh dokumen, informasi keuangan, dan arsip internal klien dikelola dengan standar keamanan serta prosedur kerahasiaan yang ketat.',
     },
   ];
 
@@ -49,7 +49,7 @@ export default function AboutSection({ showMoreLink = false }: { showMoreLink?: 
             <span className="inline-block px-3 py-1 rounded-full bg-[#dfa82e]/15 border border-[#dfa82e]/30 text-[#b88917] text-xs font-bold uppercase tracking-widest mb-3">
               <EditableText
                 fieldPath="about.badge"
-                fallback="Profil Firma"
+                fallback="Profesional Perusahaan"
                 label="Badge Tentang"
               />
             </span>
@@ -57,13 +57,13 @@ export default function AboutSection({ showMoreLink = false }: { showMoreLink?: 
             <h2 className="text-2xl md:text-3xl font-bold mb-4 text-[#0a1420] leading-snug">
               <EditableText
                 fieldPath="about.title"
-                fallback="Bukan Sekadar Mengurus Izin."
+                fallback="Lebih dari Sekadar Layanan Perizinan."
                 label="Judul Tentang"
               />{' '}
               <span className="text-[#b88917]">
                 <EditableText
                   fieldPath="about.titleAccent"
-                  fallback="Kami Memastikan Usaha Anda Berjalan Pasti."
+                  fallback="Mitra Strategis untuk Kepastian dan Keberlanjutan Bisnis Anda."
                   label="Aksen Judul"
                 />
               </span>
@@ -74,7 +74,7 @@ export default function AboutSection({ showMoreLink = false }: { showMoreLink?: 
             <p className="text-sm md:text-base leading-relaxed mb-4 text-gray-600">
               <EditableText
                 fieldPath="about.paragraph1"
-                fallback="PT SELECO SWAKARYA NUSANTARA, yang dikenal dengan nama SELECO (Sedana Legal Consultant), berkantor di kawasan M.H. Thamrin, Jakarta Pusat. Kami menangani legalitas usaha, izin tinggal tenaga kerja asing, kepatuhan pajak badan, sertifikasi tanah, hingga peraturan ketenagakerjaan. Semuanya dalam satu tim, sehingga Anda tidak perlu lagi berpindah-pindah konsultan."
+                fallback="PT SELECO SWAKARYA NUSANTARA, yang dikenal sebagai SELECO (Sedana Legal Consultant), merupakan perusahaan konsultan profesional yang berkantor di kawasan M.H. Thamrin, Jakarta Pusat. Kami menyediakan layanan terpadu dalam bidang legalitas usaha, keimigrasian dan tenaga kerja asing, perpajakan korporasi, pertanahan, serta ketenagakerjaan. Melalui pendekatan multidisipliner, seluruh kebutuhan tersebut ditangani secara terintegrasi dalam satu kemitraan profesional."
                 label="Paragraf 1"
                 multiline={true}
                 as="span"
@@ -84,7 +84,7 @@ export default function AboutSection({ showMoreLink = false }: { showMoreLink?: 
             <p className="text-sm md:text-base leading-relaxed mb-6 text-gray-600">
               <EditableText
                 fieldPath="about.paragraph2"
-                fallback="Kami menguasai 411+ klasifikasi izin OSS RBA dan berkoordinasi langsung dengan kementerian serta dinas daerah di seluruh Indonesia. Setiap tahap punya jadwal, dokumen, dan dasar regulasi yang jelas."
+                fallback="Dengan penguasaan lebih dari 411 klasifikasi perizinan OSS RBA serta koordinasi dengan kementerian dan instansi pemerintah daerah di seluruh Indonesia, kami memastikan setiap proses berjalan secara sistematis, terukur, dan berlandaskan ketentuan regulasi yang berlaku."
                 label="Paragraf 2"
                 multiline={true}
                 as="span"

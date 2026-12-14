@@ -17,14 +17,14 @@ export default function InsightsSection() {
           <span className="inline-block px-3.5 py-1 rounded-full bg-[#dfa82e]/15 border border-[#dfa82e]/30 text-[#b88917] text-xs font-bold uppercase tracking-widest mb-3">
             <EditableText
               fieldPath="insights.badge"
-              fallback="Publikasi & Catatan Regulasi"
+              fallback="Publikasi dan Informasi Regulasi"
               label="Badge Insight"
             />
           </span>
           <h2 className="text-2xl md:text-4xl font-bold mb-3 uppercase tracking-wide text-[#0a1420]">
             <EditableText
               fieldPath="insights.title"
-              fallback="Regulasi Berubah Cepat. Anda Tetap Selangkah di Depan."
+              fallback="Dinamika Regulasi, Wawasan Strategis untuk Bisnis Anda."
               label="Judul Insight"
             />
           </h2>
@@ -32,7 +32,7 @@ export default function InsightsSection() {
           <p className="text-sm md:text-base max-w-2xl mx-auto text-gray-600">
             <EditableText
               fieldPath="insights.subtitle"
-              fallback="Ringkasan aturan baru dan panduan praktis dari tim konsultan kami untuk membantu manajemen mengambil keputusan yang tepat."
+              fallback="Menghadirkan informasi terkini mengenai perkembangan regulasi, analisis kebijakan, serta panduan praktis dari tim konsultan kami untuk mendukung pengambilan keputusan bisnis yang tepat dan terarah."
               label="Subjudul Insight"
               multiline={true}
             />
@@ -96,7 +96,7 @@ export default function InsightsSection() {
             href="/insight"
             className="inline-flex items-center gap-2 bg-[#0a1420] hover:bg-[#dfa82e] text-white hover:text-[#0a1420] px-7 py-3.5 rounded-lg font-bold text-xs uppercase tracking-widest transition-all"
           >
-            Baca Semua Insight <ArrowRight size={15} />
+            Jelajahi Seluruh Publikasi. <ArrowRight size={15} />
           </Link>
         </div>
       </div>

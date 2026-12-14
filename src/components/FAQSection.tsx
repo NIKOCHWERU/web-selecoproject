@@ -18,14 +18,14 @@ export default function FAQSection() {
           <span className="inline-block px-3.5 py-1 rounded-full bg-[#dfa82e]/15 border border-[#dfa82e]/30 text-[#b88917] text-xs font-bold uppercase tracking-widest mb-3">
             <EditableText
               fieldPath="faq.badge"
-              fallback="Tanya Jawab"
+              fallback="Pertanyaan yang Sering Diajukan"
               label="Badge FAQ"
             />
           </span>
           <h2 className="text-2xl md:text-3xl font-bold mb-3 uppercase text-[#0a1420]">
             <EditableText
               fieldPath="faq.title"
-              fallback="Yang Paling Sering Ditanyakan Klien"
+              fallback="Informasi Penting Seputar Layanan dan Pendampingan Kami"
               label="Judul FAQ"
             />
           </h2>
@@ -33,7 +33,7 @@ export default function FAQSection() {
           <p className="text-sm text-gray-600 max-w-2xl mx-auto">
             <EditableText
               fieldPath="faq.subtitle"
-              fallback="Jawaban singkat soal alur kerja, estimasi waktu, jangkauan wilayah, dan biaya."
+              fallback="Temukan informasi mengenai prosedur konsultasi, estimasi waktu penyelesaian, cakupan layanan, serta skema biaya untuk membantu Anda memahami proses kerja sama secara lebih menyeluruh."
               label="Subjudul FAQ"
               multiline={true}
             />

@@ -21,19 +21,19 @@ const playfairDisplay = Playfair_Display({
 });
 
 export const metadata: Metadata = {
-  title: 'SELECO | Konsultan Perizinan, Imigrasi, Pajak, Pertanahan & SDM se-Indonesia',
-  description: 'PT SELECO SWAKARYA NUSANTARA (SELECO) - layanan komprehensif dan terintegrasi untuk perizinan OSS RBA, imigrasi, pajak, pertanahan, dan ketenagakerjaan. Solusi efektif dan pasti, #YouBetterWithUs.',
-  keywords: 'konsultan perizinan usaha, konsultan imigrasi kitas tka, konsultan pajak spt badan, konsultan pertanahan bpn, konsultan sdm ketenagakerjaan, seleco sedana legal consultant, pt seleco swakarya nusantara',
+  title: 'SELECO – Konsultan Profesional untuk Legalitas dan Pertumbuhan Bisnis',
+  description: 'Percayakan kebutuhan legalitas dan pengelolaan bisnis kepada SELECO. Kami menghadirkan layanan terintegrasi untuk perizinan usaha, imigrasi, perpajakan, pertanahan, dan ketenagakerjaan bagi klien di seluruh Indonesia. #YouBetterWithUs',
+  keywords: 'konsultan bisnis Indonesia, konsultan legalitas perusahaan, konsultan perizinan usaha, konsultan pajak korporasi, konsultan imigrasi KITAS TKA, konsultan BPN, konsultan ketenagakerjaan',
   robots: {
     index: false,
     follow: false,
     nocache: true,
   },
   openGraph: {
-    title: 'SELECO | Konsultan Perizinan, Imigrasi, Pajak, Pertanahan & SDM se-Indonesia',
-    description: 'PT SELECO SWAKARYA NUSANTARA (SELECO) - layanan komprehensif dan terintegrasi untuk perizinan OSS RBA, imigrasi, pajak, pertanahan, dan ketenagakerjaan. Solusi efektif dan pasti, #YouBetterWithUs.',
+    title: 'SELECO – Konsultan Profesional untuk Legalitas dan Pertumbuhan Bisnis',
+    description: 'Percayakan kebutuhan legalitas dan pengelolaan bisnis kepada SELECO. Kami menghadirkan layanan terintegrasi untuk perizinan usaha, imigrasi, perpajakan, pertanahan, dan ketenagakerjaan bagi klien di seluruh Indonesia. #YouBetterWithUs',
     url: `https://${process.env.NEXT_PUBLIC_DOMAIN || 'selecoproject.com'}`,
-    siteName: 'SELECO',
+    siteName: 'SELECO PROJECT',
     images: [
       {
         url: 'https://images.unsplash.com/photo-1453945619913-79ec89a82c51?auto=format&fit=crop&w=1200&q=80',

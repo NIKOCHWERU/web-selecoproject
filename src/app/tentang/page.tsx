@@ -5,8 +5,8 @@ import AboutSection from '@/components/AboutSection';
 import RetainerSection from '@/components/RetainerSection';
 
 export const metadata: Metadata = {
-  title: 'Tentang Kami | SELECO | PT SELECO SWAKARYA NUSANTARA',
-  description: 'Kenali visi, standar kerja, dan tim di balik PT SELECO SWAKARYA NUSANTARA (SELECO), mitra terintegrasi yang mendampingi pertumbuhan bisnis Anda di seluruh Indonesia.',
+  title: 'Tentang SELECO | PT SELECO SWAKARYA NUSANTARA',
+  description: 'Kenali PT SELECO SWAKARYA NUSANTARA, perusahaan konsultan bisnis korporasi yang menghadirkan layanan terintegrasi di bidang hukum, perizinan, perpajakan, keimigrasian, pertanahan, dan ketenagakerjaan di seluruh Indonesia.',
 };
 
 export default function TentangPage() {
@@ -22,14 +22,14 @@ export default function TentangPage() {
           </div>
           <div>
             <div className="inline-flex items-center gap-2 px-3 py-1 bg-[#dfa82e]/20 border border-[#dfa82e]/40 rounded-full text-[#dfa82e] text-xs font-bold uppercase tracking-widest mb-3">
-              <Building2 className="w-3.5 h-3.5" /> PROFIL SELECO
+              <Building2 className="w-3.5 h-3.5" /> Mengenal SELECO
             </div>
             <h1 className="text-2xl sm:text-3xl md:text-4xl font-bold text-white leading-tight uppercase">
-              Integritas dalam Setiap Langkah, Kepastian dalam Setiap Hasil
+              Integritas Profesional, Komitmen terhadap Kepastian
             </h1>
             <div className="w-16 h-1 bg-[#dfa82e] mt-4 mb-4" />
             <p className="text-sm md:text-base text-slate-200 max-w-2xl leading-relaxed font-light">
-              Kenali visi, standar kerja, dan tim di balik PT SELECO SWAKARYA NUSANTARA (SELECO), mitra terintegrasi yang mendampingi pertumbuhan bisnis Anda di seluruh Indonesia lewat lima bidang layanan terpadu.
+              Kenali visi, nilai, standar profesional, dan tim di balik PT SELECO SWAKARYA NUSANTARA. Sebagai mitra layanan terintegrasi, kami mendukung kebutuhan dan pertumbuhan bisnis Anda melalui berbagai bidang keahlian di seluruh Indonesia.
             </p>
           </div>
         </div>
@@ -43,17 +43,17 @@ export default function TentangPage() {
       <div className="py-14 bg-[#0f2034] border-t border-[#dfa82e]/30 text-center text-white">
         <div className="container mx-auto max-w-3xl px-4">
           <h2 className="text-2xl md:text-3xl font-bold text-white mb-3 uppercase tracking-wide">
-            Siap Membahas Kebutuhan Bisnis Anda?
+            Mari Diskusikan Kebutuhan Bisnis Anda
           </h2>
           <p className="text-sm md:text-base text-slate-300 mb-7 font-light">
-            Jadwalkan konsultasi awal, tatap muka maupun virtual.{' '}
+            Dapatkan pendampingan profesional melalui konsultasi awal secara langsung maupun virtual.{' '}
             <span className="text-[#dfa82e] font-bold">#YouBetterWithUs</span>
           </p>
           <Link
             href="/kontak"
             className="inline-flex items-center gap-2 px-7 py-3.5 bg-[#dfa82e] hover:bg-white text-[#0a1420] font-bold text-xs uppercase tracking-widest rounded-lg transition-colors cursor-pointer"
           >
-            <span>Hubungi Tim Kami</span>
+            <span>Hubungi Kami</span>
             <ArrowRight className="w-4 h-4" />
           </Link>
         </div>

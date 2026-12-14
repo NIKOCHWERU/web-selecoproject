@@ -1,8 +1,8 @@
 import { Suspense } from 'react';
 
 export const metadata = {
-  title: 'Direktori 445+ Layanan Konsultan & Perizinan | Seleco',
-  description: 'Direktori komprehensif 5 Pilar Layanan Konsultan: Perizinan OSS RBA, Imigrasi & TKA, Pajak, Pertanahan BPN, dan Manajemen SDM oleh SELECO (Sedana Legal Consultant).',
+  title: 'SELECO | Konsultan Legalitas, Perizinan, Pajak & Korporasi Indonesia',
+  description: 'PT SELECO SWAKARYA NUSANTARA melalui SELECO menghadirkan layanan konsultasi terintegrasi di bidang perizinan OSS RBA, keimigrasian, perpajakan, pertanahan, dan ketenagakerjaan bagi klien di seluruh Indonesia. #YouBetterWithUs',
 };
 
 export default function LayananLayout({ children }: { children: React.ReactNode }) {

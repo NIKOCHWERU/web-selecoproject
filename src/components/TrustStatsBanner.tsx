@@ -7,14 +7,14 @@ export default function TrustStatsBanner() {
   const { content } = useContent();
   const global = content?.global;
   const totalServices = global?.totalServices || '445+';
-  const ossLicenseCount = global?.ossLicenseCount || '411+';
+  const ossLicenseCount = global?.ossLicenseCount || '441+';
 
   const stats = [
     {
       numberPath: 'global.totalServices',
       numberFallback: totalServices,
       labelPath: 'global.litigationLabel',
-      labelFallback: 'Layanan dalam Satu Pintu',
+      labelFallback: 'Solusi Layanan Terintegrasi',
       numberLabel: 'Jumlah Total Layanan',
       labelEdit: 'Label Total Layanan',
     },
@@ -30,7 +30,7 @@ export default function TrustStatsBanner() {
       numberPath: 'global.trustStat3Number',
       numberFallback: '100%',
       labelPath: 'global.trustStat3Label',
-      labelFallback: 'Kerahasiaan Dokumen Klien',
+      labelFallback: 'Komitmen Kerahasiaan Klien.',
       numberLabel: 'Angka Kerahasiaan',
       labelEdit: 'Label Kerahasiaan',
     },

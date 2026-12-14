@@ -5,8 +5,8 @@ import { ChevronRight, ArrowRight, BookOpen, Clock, Calendar } from 'lucide-reac
 import { getArticles } from '@/lib/articleService';
 
 export const metadata: Metadata = {
-  title: 'Insight & Updates | SELECO',
-  description: 'Baca insight, analisis korporasi bisnis, dan update regulasi perizinan terbaru dari SELECO.',
+  title: 'Insight & Informasi SELECO',
+  description: 'Temukan wawasan bisnis, analisis korporasi, serta perkembangan regulasi terkini untuk mendukung keputusan bisnis yang lebih terarah.',
 };
 
 export const dynamic = 'force-dynamic';
@@ -29,11 +29,11 @@ export default function InsightPage() {
               <BookOpen className="w-3.5 h-3.5" /> PUBLIKASI &amp; REGULASI
             </div>
             <h1 className="text-2xl sm:text-3xl md:text-4xl font-bold text-white leading-tight uppercase">
-              Insight &amp; Analisis Regulasi Bisnis
+              Perspektif Strategis untuk Dinamika Bisnis
             </h1>
             <div className="w-16 h-1 bg-[#dfa82e] mt-4 mb-4" />
             <p className="text-sm md:text-base text-slate-200 max-w-2xl leading-relaxed font-light">
-              Perspektif dari tim konsultan SELECO untuk keputusan bisnis yang lebih terukur dan minim risiko.
+              Dapatkan wawasan, analisis, dan tinjauan regulasi dari tim profesional kami sebagai referensi dalam menentukan arah dan strategi bisnis.
             </p>
           </div>
         </div>

@@ -35,15 +35,15 @@ export default function ContactSection() {
   };
 
   const serviceOptions = [
-    'Konsultan Perizinan (OSS RBA & Sektoral)',
-    'Konsultan Imigrasi (KITAS, VISA & TKA)',
-    'Konsultan Pajak (SPT Badan & Tax Advisory)',
-    'Konsultan Pertanahan (BPN, KKPR, PBG/SLF)',
-    'Konsultan SDM (Peraturan Perusahaan & Ketenagakerjaan)',
-    'Program Retainer Bulanan',
-    'Pendirian PT / CV / PMA',
-    'Hak Kekayaan Intelektual (HAKI)',
-    'Lainnya',
+    'Konsultasi Legalitas dan Perizinan',
+    'Konsultasi Keimigrasian dan TKA',
+    'Konsultasi Perpajakan Korporasi',
+    'Konsultasi Pertanahan dan Properti',
+    'Konsultasi Ketenagakerjaan dan SDM',
+    'Layanan Retainer Korporasi',
+    'Pendirian Badan Usaha (PT, CV, dan PMA)',
+    'Kekayaan Intelektual (HAKI)',
+    'Layanan Lainnya',
   ];
 
   const waNum = global?.whatsappNumber || '6282211020022';
@@ -60,14 +60,14 @@ export default function ContactSection() {
           <span className="inline-block px-3.5 py-1 rounded-full bg-[#dfa82e]/15 border border-[#dfa82e]/30 text-[#b88917] text-xs font-bold uppercase tracking-widest mb-3">
             <EditableText
               fieldPath="contact.badge"
-              fallback="Kontak Kantor"
+              fallback="Hubungi Kami"
               label="Badge Kontak"
             />
           </span>
           <h2 className="text-2xl md:text-4xl font-bold mb-4 uppercase tracking-wide text-[#0a1420]">
             <EditableText
               fieldPath="contact.title"
-              fallback="Ceritakan Kebutuhan Anda, Kami Siapkan Langkahnya."
+              fallback="Sampaikan Kebutuhan Anda, Kami Hadirkan Solusi Profesional."
               label="Judul Kontak"
             />
           </h2>
@@ -75,7 +75,7 @@ export default function ContactSection() {
           <p className="mt-4 text-gray-600 max-w-2xl mx-auto text-base md:text-lg leading-relaxed italic">
             <EditableText
               fieldPath="contact.subtitle"
-              fallback="Isi formulir singkat berikut. Tim kami merespons pada hari kerja, Senin sampai Jumat."
+              fallback="Sampaikan kebutuhan konsultasi Anda melalui formulir berikut. Tim kami akan meninjau informasi yang disampaikan dan memberikan tanggapan pada hari kerja, Senin hingga Jumat."
               label="Subjudul Kontak"
               multiline={true}
             />
@@ -85,7 +85,7 @@ export default function ContactSection() {
               href="/tentang"
               className="text-[#0a1420] font-bold hover:text-[#b88917] transition-colors underline decoration-[#dfa82e] underline-offset-4 text-sm uppercase tracking-wider"
             >
-              Lihat Profil PT SELECO SWAKARYA NUSANTARA
+              Kenali Profil Perusahaan
             </Link>
           </div>
         </div>
@@ -96,14 +96,14 @@ export default function ContactSection() {
             {[
               {
                 icon: <Phone size={22} />,
-                label: 'Telepon / WhatsApp',
+                label: 'Telepon dan WhatsApp',
                 value: global?.phone || '+62 822-1102-0022',
                 href: `https://wa.me/${waNum}?text=${encodeURIComponent('Halo SELECO, saya ingin berkonsultasi mengenai layanan konsultan dan perizinan.')}`,
               },
               {
                 icon: <MapPin size={22} />,
-                label: 'Kantor Jakarta Pusat',
-                value: global?.address || 'Jl. M.H. Thamrin No. 9 Lt 12, Kebon Sirih, Menteng, DKI Jakarta 10340',
+                label: 'Kantor Pusat',
+                value: content?.contact?.offices?.[0]?.address || 'Jl. M.H. Thamrin No. 9 Lt. 12, Kebon Sirih, Menteng, Jakarta Pusat, DKI Jakarta 10340',
                 href: 'https://maps.google.com/?q=Jl.+M.H.+Thamrin+No.+9+Jakarta+Pusat',
               },
               {
@@ -163,7 +163,7 @@ export default function ContactSection() {
                     </div>
                     <div className="space-y-1.5">
                       <label className="text-xs font-bold uppercase tracking-wider text-gray-600">
-                        Nama Perusahaan
+                        Nama Perusahaan / Badan Usaha
                       </label>
                       <input
                         type="text"
@@ -189,7 +189,7 @@ export default function ContactSection() {
                     </div>
                     <div className="space-y-1.5">
                       <label className="text-xs font-bold uppercase tracking-wider text-gray-600">
-                        Telepon / WhatsApp *
+                        Nomor Telepon / WhatsApp *
                       </label>
                       <input
                         type="tel"
@@ -203,7 +203,7 @@ export default function ContactSection() {
 
                   <div className="space-y-1.5">
                     <label className="text-xs font-bold uppercase tracking-wider text-gray-600">
-                      Kategori Layanan Konsultan *
+                      Bidang Layanan yang Dibutuhkan *
                     </label>
                     <select
                       name="layanan"
@@ -212,7 +212,7 @@ export default function ContactSection() {
                       className="w-full px-4 py-3 bg-gray-50 border border-gray-300 rounded-lg focus:border-[#dfa82e] focus:bg-white transition-all outline-none text-[#0a1420] text-sm font-medium"
                     >
                       <option value="" disabled>
-                        Pilih kategori layanan...
+                        Pilih bidang layanan...
                       </option>
                       {serviceOptions.map((opt) => (
                         <option key={opt} value={opt}>
@@ -224,13 +224,13 @@ export default function ContactSection() {
 
                   <div className="space-y-1.5">
                     <label className="text-xs font-bold uppercase tracking-wider text-gray-600">
-                      Deskripsi Singkat Kebutuhan *
+                      Uraian Kebutuhan Konsultasi *
                     </label>
                     <textarea
                       name="deskripsi"
                       required
                       rows={4}
-                      placeholder="Ceritakan kebutuhan perizinan, imigrasi, pajak, pertanahan, atau SDM perusahaan Anda..."
+                      placeholder="Uraikan kebutuhan perizinan, keimigrasian, perpajakan, pertanahan, atau SDM perusahaan Anda..."
                       className="w-full px-4 py-3 bg-gray-50 border border-gray-300 rounded-lg focus:border-[#dfa82e] focus:bg-white transition-all outline-none text-[#0a1420] text-sm font-medium placeholder:text-gray-400 resize-none"
                     />
                   </div>
@@ -238,7 +238,7 @@ export default function ContactSection() {
                   <div className="flex items-start gap-2.5 text-xs text-gray-600">
                     <input type="checkbox" required id="disclaimer" className="mt-0.5 accent-[#b88917]" />
                     <label htmlFor="disclaimer" className="cursor-pointer">
-                      Saya setuju data ini dikirimkan untuk konsultasi awal bersama tim konsultan SELECO.
+                      Saya menyetujui penggunaan data yang telah disampaikan untuk keperluan peninjauan awal dan tindak lanjut konsultasi oleh tim konsultan SELECO sesuai dengan Kebijakan Privasi yang berlaku.
                     </label>
                   </div>
 
@@ -247,7 +247,7 @@ export default function ContactSection() {
                     className="w-full bg-[#0a1420] text-white py-3.5 rounded-lg font-bold uppercase tracking-widest text-xs flex items-center justify-center gap-2.5 hover:bg-[#dfa82e] hover:text-[#0a1420] transition-all duration-300 shadow-md mt-2 cursor-pointer"
                   >
                     <Send size={15} />
-                    <span>Kirim via WhatsApp</span>
+                    <span>Kirim Permohonan Konsultasi</span>
                   </button>
                 </form>
               )}
