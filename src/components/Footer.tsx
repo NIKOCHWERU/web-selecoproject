@@ -51,17 +51,17 @@ export default function Footer() {
     >
       {/* Exact Web NH Footer Grid */}
       <div className="container mx-auto px-4">
-        <div className="grid md:grid-cols-[1.5fr_1fr_1fr_1fr] gap-8 mb-12">
+        <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-[1.45fr_1.05fr_1.15fr_1fr] gap-8 lg:gap-10 mb-12">
           {/* Brand Column */}
           <div className="flex flex-col">
-            <Link href="/" className="flex items-center gap-3 mb-6">
+            <Link href="/" className="flex items-center gap-3 mb-5">
               <img
                 src={global?.logo || '/logo-seleco.png'}
                 alt={global?.brandName || 'SELECO'}
                 className="h-11 w-auto max-w-[210px] object-contain"
               />
             </Link>
-            <p className="text-slate-300 text-sm mb-6 leading-relaxed max-w-sm">
+            <p className="text-slate-300 text-sm mb-4 leading-relaxed max-w-md">
               {isEditMode ? (
                 <EditableText
                   fieldPath="footer.description"
@@ -90,8 +90,8 @@ export default function Footer() {
 
           {/* 5 Pillars */}
           <div>
-            <h4 className="text-xl font-bold mb-6 text-[#dfa82e]">Layanan Kami</h4>
-            <ul className="space-y-3 text-sm text-slate-300">
+            <h4 className="text-lg font-bold mb-5 text-[#dfa82e]">Layanan Kami</h4>
+            <ul className="space-y-2.5 text-[13px] xl:text-sm text-slate-300">
               <li>
                 <Link
                   href="/layanan?cat=perizinan"
@@ -101,7 +101,7 @@ export default function Footer() {
                       e.stopPropagation();
                     }
                   }}
-                  className="hover:text-[#dfa82e] transition-colors block leading-relaxed"
+                  className="hover:text-[#dfa82e] transition-colors inline-block leading-snug whitespace-nowrap"
                 >
                   Konsultan Perizinan (242)
                 </Link>
@@ -115,7 +115,7 @@ export default function Footer() {
                       e.stopPropagation();
                     }
                   }}
-                  className="hover:text-[#dfa82e] transition-colors block leading-relaxed"
+                  className="hover:text-[#dfa82e] transition-colors inline-block leading-snug whitespace-nowrap"
                 >
                   Konsultan Imigrasi (36)
                 </Link>
@@ -129,7 +129,7 @@ export default function Footer() {
                       e.stopPropagation();
                     }
                   }}
-                  className="hover:text-[#dfa82e] transition-colors block leading-relaxed"
+                  className="hover:text-[#dfa82e] transition-colors inline-block leading-snug whitespace-nowrap"
                 >
                   Konsultan Pajak (86)
                 </Link>
@@ -143,7 +143,7 @@ export default function Footer() {
                       e.stopPropagation();
                     }
                   }}
-                  className="hover:text-[#dfa82e] transition-colors block leading-relaxed"
+                  className="hover:text-[#dfa82e] transition-colors inline-block leading-snug whitespace-nowrap"
                 >
                   Konsultan Pertanahan (45)
                 </Link>
@@ -157,7 +157,7 @@ export default function Footer() {
                       e.stopPropagation();
                     }
                   }}
-                  className="hover:text-[#dfa82e] transition-colors block leading-relaxed"
+                  className="hover:text-[#dfa82e] transition-colors inline-block leading-snug whitespace-nowrap"
                 >
                   Konsultan SDM (36)
                 </Link>
@@ -167,11 +167,11 @@ export default function Footer() {
 
           {/* Office */}
           <div>
-            <h4 className="text-xl font-bold mb-6 text-[#dfa82e]">Kantor Pusat</h4>
-            <div className="space-y-4 text-sm text-slate-300">
+            <h4 className="text-lg font-bold mb-5 text-[#dfa82e]">Kantor Pusat</h4>
+            <div className="space-y-3 text-sm text-slate-300">
               <div>
-                <p className="font-bold text-white mb-1">{(global as any)?.companyName || 'PT. SELECO SWAKARYA NUSANTARA'}</p>
-                <p className="leading-relaxed">
+                <p className="font-bold text-white mb-1.5">{(global as any)?.companyName || 'PT. SELECO SWAKARYA NUSANTARA'}</p>
+                <p className="leading-relaxed text-[13px] xl:text-sm">
                   <EditableText
                     fieldPath="global.address"
                     fallback="Jl. M.H. Thamrin No. 9 Lt 12, Kebon Sirih, Menteng, DKI Jakarta 10340"
@@ -179,15 +179,15 @@ export default function Footer() {
                   />
                 </p>
               </div>
-              <div className="pt-2">
-                <p className="text-xs text-slate-400 italic">Senin – Jumat | 09:00 – 17:00 WIB</p>
+              <div className="pt-1">
+                <p className="text-xs text-slate-400 italic whitespace-nowrap">Senin – Jumat | 09:00 – 17:00 WIB</p>
               </div>
             </div>
           </div>
 
           {/* Contacts */}
           <div>
-            <h4 className="text-xl font-bold mb-6 text-[#dfa82e]">Kontak</h4>
+            <h4 className="text-lg font-bold mb-5 text-[#dfa82e]">Kontak</h4>
             <div className="space-y-4 text-sm text-slate-300">
               <div>
                 <p className="font-bold text-white mb-1">Telepon / WhatsApp</p>
@@ -201,9 +201,10 @@ export default function Footer() {
                       e.stopPropagation();
                     }
                   }}
-                  className="flex items-center gap-2 hover:text-[#dfa82e] transition"
+                  className="inline-flex items-center gap-2 hover:text-[#dfa82e] transition whitespace-nowrap"
                 >
-                  <Phone size={16} /> {global?.phone || '+62 822-1102-0022'}
+                  <Phone size={15} className="shrink-0 text-[#dfa82e]" />
+                  <span>{global?.phone || '+62 822-1102-0022'}</span>
                 </a>
               </div>
               <div>
@@ -216,14 +217,16 @@ export default function Footer() {
                       e.stopPropagation();
                     }
                   }}
-                  className="flex items-center gap-2 hover:text-[#dfa82e] transition"
+                  className="inline-flex items-center gap-2 hover:text-[#dfa82e] transition"
                 >
-                  <Mail size={16} />
-                  <EditableText
-                    fieldPath="global.email"
-                    fallback="hello@selecoproject.com"
-                    label="Email Resmi"
-                  />
+                  <Mail size={15} className="shrink-0 text-[#dfa82e]" />
+                  <span className="break-all sm:break-normal">
+                    <EditableText
+                      fieldPath="global.email"
+                      fallback="hello@selecoproject.com"
+                      label="Email Resmi"
+                    />
+                  </span>
                 </a>
               </div>
             </div>

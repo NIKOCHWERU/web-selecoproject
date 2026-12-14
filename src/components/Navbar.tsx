@@ -71,7 +71,7 @@ export default function Navbar() {
           : 'bg-transparent py-3.5'
       }`}
     >
-      <div className="container mx-auto px-4 flex justify-between items-center">
+      <div className="container mx-auto px-4 flex justify-between items-center gap-4">
         {/* Compact, balanced logo */}
         <Link
           href="/"
@@ -83,7 +83,7 @@ export default function Navbar() {
               window.scrollTo({ top: 0, behavior: 'smooth' });
             }
           }}
-          className="flex items-center gap-2 group"
+          className="flex items-center gap-2 group shrink-0"
         >
           <div className="relative h-7 sm:h-8 md:h-9 flex items-center">
             <img
@@ -95,7 +95,7 @@ export default function Navbar() {
         </Link>
 
         {/* Desktop Menu */}
-        <div className="hidden md:flex md:space-x-5 lg:space-x-7 items-center text-xs font-medium uppercase tracking-wider">
+        <div className="hidden lg:flex lg:gap-5 xl:gap-7 items-center text-[11px] xl:text-xs font-medium uppercase tracking-wider">
           {navLinks.map((link: any, idx: number) => {
             const linkUrl = link.href || '/';
             const isActive = pathname === linkUrl;
@@ -109,7 +109,7 @@ export default function Navbar() {
                     e.stopPropagation();
                   }
                 }}
-                className={`transition duration-300 hover:text-[#dfa82e] ${
+                className={`whitespace-nowrap shrink-0 transition duration-300 hover:text-[#dfa82e] ${
                   isActive ? 'text-[#dfa82e]' : 'text-white'
                 }`}
               >
@@ -132,7 +132,7 @@ export default function Navbar() {
                 e.stopPropagation();
               }
             }}
-            className="bg-[#dfa82e] text-[#0a1420] px-4 py-2 rounded font-bold hover:bg-white transition duration-300 uppercase text-[11px] tracking-widest cursor-pointer"
+            className="whitespace-nowrap shrink-0 bg-[#dfa82e] text-[#0a1420] px-4 py-2 rounded font-bold hover:bg-white transition duration-300 uppercase text-[11px] tracking-widest cursor-pointer"
           >
             <EditableText
               fieldPath="global.consultationText"
@@ -145,7 +145,7 @@ export default function Navbar() {
         </div>
 
         {/* Mobile Menu Button */}
-        <div className="flex items-center gap-4 md:hidden">
+        <div className="flex items-center gap-4 lg:hidden">
           <button
             onClick={() => setMobileOpen(!mobileOpen)}
             className="text-[#dfa82e] p-2 rounded"
@@ -159,7 +159,7 @@ export default function Navbar() {
 
       {/* Mobile Menu Dropdown matching Web NH */}
       {mobileOpen && (
-        <div className="md:hidden bg-[#0a1420] border-t border-white/10">
+        <div className="lg:hidden bg-[#0a1420] border-t border-white/10">
           <div className="flex flex-col p-4 space-y-3 text-sm font-medium uppercase text-center text-white">
             {navLinks.map((link: any, idx: number) => {
               const linkUrl = link.href || '/';
