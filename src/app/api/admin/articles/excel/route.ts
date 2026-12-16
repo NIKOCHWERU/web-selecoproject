@@ -178,43 +178,58 @@ export async function POST(request: Request) {
     const workbook = new ExcelJS.Workbook();
     await workbook.xlsx.load(arrayBuffer);
 
-    const worksheet = workbook.worksheets[0];
+    // Find the worksheet that contains the article table headers (supports multi-sheet workbooks)
+    let worksheet = workbook.worksheets[0];
+    let headerRowIndex = -1;
+    let colMap: Record<string, number> = {};
+
+    const inspectSheet = (ws: ExcelJS.Worksheet) => {
+      let foundHeaderRow = -1;
+      const foundColMap: Record<string, number> = {};
+      ws.eachRow((row, rowNumber) => {
+        if (foundHeaderRow !== -1 || rowNumber > 15) return;
+        const cellTexts: Record<number, string> = {};
+        row.eachCell((cell, colNumber) => {
+          const { text } = extractCellTextAndLink(cell);
+          cellTexts[colNumber] = text.toUpperCase();
+        });
+
+        const allText = Object.values(cellTexts).join(' ');
+        if (
+          allText.includes('ARTIKEL') ||
+          allText.includes('TARGET PEMASARAN') ||
+          (allText.includes('BIDANG') && allText.includes('JASA'))
+        ) {
+          foundHeaderRow = rowNumber;
+          for (const [colStr, txt] of Object.entries(cellTexts)) {
+            const colNum = Number(colStr);
+            if (txt === 'NO' || txt.startsWith('NO.')) foundColMap.no = colNum;
+            else if (txt.includes('TARGET')) foundColMap.target = colNum;
+            else if (txt.includes('BIDANG') || txt.includes('KATEGORI')) foundColMap.bidang = colNum;
+            else if (txt.includes('BERWENANG') || txt.includes('PENULIS')) foundColMap.berwenang = colNum;
+            else if (txt.includes('JASA')) foundColMap.jasa = colNum;
+            else if (txt.includes('ARTIKEL') || txt.includes('JUDUL')) foundColMap.artikel = colNum;
+            else if (txt.includes('GAMBAR') || txt.includes('FOTO') || txt.includes('IMAGE')) foundColMap.gambar = colNum;
+            else if (txt.includes('ISI') || txt.includes('KONTEN')) foundColMap.isi = colNum;
+          }
+        }
+      });
+      return { foundHeaderRow, foundColMap };
+    };
+
+    for (const ws of workbook.worksheets) {
+      const { foundHeaderRow, foundColMap } = inspectSheet(ws);
+      if (foundHeaderRow !== -1 && (foundColMap.artikel || foundColMap.bidang)) {
+        worksheet = ws;
+        headerRowIndex = foundHeaderRow;
+        colMap = foundColMap;
+        break;
+      }
+    }
+
     if (!worksheet) {
       return NextResponse.json({ success: false, error: 'Sheet Excel kosong.' }, { status: 400 });
     }
-
-    // Detect header row & column indices
-    let headerRowIndex = -1;
-    const colMap: Record<string, number> = {};
-
-    worksheet.eachRow((row, rowNumber) => {
-      if (headerRowIndex !== -1) return;
-      const cellTexts: Record<number, string> = {};
-      row.eachCell((cell, colNumber) => {
-        const { text } = extractCellTextAndLink(cell);
-        cellTexts[colNumber] = text.toUpperCase();
-      });
-
-      const allText = Object.values(cellTexts).join(' ');
-      if (
-        allText.includes('ARTIKEL') ||
-        allText.includes('TARGET PEMASARAN') ||
-        allText.includes('BIDANG')
-      ) {
-        headerRowIndex = rowNumber;
-        for (const [colStr, txt] of Object.entries(cellTexts)) {
-          const colNum = Number(colStr);
-          if (txt === 'NO' || txt.startsWith('NO.')) colMap.no = colNum;
-          else if (txt.includes('TARGET')) colMap.target = colNum;
-          else if (txt.includes('BIDANG') || txt.includes('KATEGORI')) colMap.bidang = colNum;
-          else if (txt.includes('BERWENANG') || txt.includes('PENULIS')) colMap.berwenang = colNum;
-          else if (txt.includes('JASA')) colMap.jasa = colNum;
-          else if (txt.includes('ARTIKEL') || txt.includes('JUDUL')) colMap.artikel = colNum;
-          else if (txt.includes('GAMBAR') || txt.includes('FOTO') || txt.includes('IMAGE')) colMap.gambar = colNum;
-          else if (txt.includes('ISI') || txt.includes('KONTEN')) colMap.isi = colNum;
-        }
-      }
-    });
 
     const parsedRows: ImportedArticleRow[] = [];
 

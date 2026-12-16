@@ -331,39 +331,128 @@ export function parseSpreadsheetRows(rawInput: string): ImportedArticleRow[] {
   return parsedRows;
 }
 
+const UPPERCASE_ACRONYMS = new Set([
+  'HGB', 'HGU', 'SHM', 'SHMSRS', 'BPN', 'ATR', 'OSS', 'RBA', 'PT', 'CV', 'UD',
+  'NIB', 'KBLI', 'NPWP', 'PKP', 'PPH', 'PPN', 'PBB', 'BPHTB', 'KITAS', 'KITAP',
+  'TKA', 'IMTA', 'RPTKA', 'DKI', 'SLF', 'PBG', 'IMB', 'AMDAL', 'UKL', 'UPL',
+  'BPOM', 'SNI', 'TKDN', 'IUJK', 'SBU', 'PKWT', 'PKWTT', 'UMKM', 'KPR', 'AJB',
+  'PPJB', 'RUPS', 'MOU', 'NDA', 'HR', 'SDM', 'UU', 'PP', 'RI', 'SPT', 'LKPM',
+  'PMA', 'PMDN', 'HKI', 'M&A', 'IT', 'SELECO', 'SLC', 'P3SRS', 'BPJS', 'CSR',
+  'IPO', 'SKKNI', 'K3', 'ISO', 'SK', 'BUMN', 'BUMD', 'VAT', 'TAX', 'HRD',
+]);
+
+const LOWERCASE_WORDS = new Set([
+  'di', 'ke', 'dari', 'dan', 'atau', 'yang', 'untuk', 'dengan', 'pada',
+  'dalam', 'sebagai', 'terhadap', 'atas', 'tentang', 'hingga', 'sampai',
+  'saat', 'jika', 'bila', 'oleh', 'karena', 'serta', 'bagi', 'agar',
+]);
+
 /**
- * Converts plain text (e.g. Google Docs export) into GutenbergBlocks,
- * while cleanly skipping duplicate top title and optional raw footer phone/contact clutter.
+ * Normalizes an extracted document title: removes leading numbering and,
+ * only if the title is written in ALL CAPS, formats it into readable Title Case
+ * while preserving legal/business acronyms.
+ */
+export function normalizeExtractedTitle(rawTitle: string): string {
+  const cleaned = cleanArticleTitle(rawTitle);
+  if (!cleaned) return '';
+
+  const letters = cleaned.replace(/[^a-zA-Z]/g, '');
+  const upperLetters = cleaned.replace(/[^A-Z]/g, '');
+  const isAllCaps = letters.length >= 5 && upperLetters.length / letters.length >= 0.85;
+  if (!isAllCaps) {
+    return cleaned;
+  }
+
+  const words = cleaned.split(/\s+/);
+  return words
+    .map((word, idx) => {
+      const match = word.match(/^([^a-zA-Z0-9&]*)([a-zA-Z0-9&-]+)([^a-zA-Z0-9&]*)$/);
+      if (!match) return word;
+      const [, prefix, core, suffix] = match;
+      const upperCore = core.toUpperCase();
+      if (UPPERCASE_ACRONYMS.has(upperCore)) {
+        return `${prefix}${upperCore}${suffix}`;
+      }
+      const lowerCore = core.toLowerCase();
+      if (idx > 0 && LOWERCASE_WORDS.has(lowerCore)) {
+        return `${prefix}${lowerCore}${suffix}`;
+      }
+      return `${prefix}${lowerCore.charAt(0).toUpperCase()}${lowerCore.slice(1)}${suffix}`;
+    })
+    .join(' ');
+}
+
+/**
+ * Builds concise hashtag/tag references purely from spreadsheet metadata columns
+ * (BIDANG, JASA YANG DITAWARKAN, TARGET PEMASARAN) without touching article body.
+ */
+export function buildTagsFromReference(
+  bidang?: string,
+  jasaDitawarkan?: string,
+  targetPemasaran?: string
+): string[] {
+  const candidates: string[] = [];
+  if (bidang && bidang.trim()) {
+    candidates.push(bidang.trim());
+  }
+
+  const splitField = (val?: string) =>
+    (val || '')
+      .split(/[,;\n]+/)
+      .map((s) => s.trim())
+      .filter((s) => s.length >= 2 && s.length <= 50);
+
+  candidates.push(...splitField(jasaDitawarkan));
+  candidates.push(...splitField(targetPemasaran));
+
+  const seen = new Set<string>();
+  const result: string[] = [];
+  for (const tag of candidates) {
+    const key = tag.toLowerCase();
+    if (seen.has(key)) continue;
+    seen.add(key);
+    result.push(tag);
+    if (result.length >= 8) break;
+  }
+  return result;
+}
+
+/**
+ * Converts plain text (e.g. Google Docs / Word export) purely into GutenbergBlocks.
+ * Extracts the article title from line 1 when present and preserves the entire
+ * body of the document without injecting external spreadsheet sections.
  */
 export function convertPlainTextToBlocks(
   rawText: string,
-  titleToSkip?: string,
-  meta?: { targetPemasaran?: string; jasaDitawarkan?: string; bidang?: string }
-): { blocks: GutenbergBlock[]; excerpt: string; readTime: string } {
+  titleToSkip?: string
+): { extractedTitle?: string; blocks: GutenbergBlock[]; excerpt: string; readTime: string } {
   const normalized = (rawText || '').replace(/^\uFEFF/, '').replace(/\r\n/g, '\n');
   const rawLines = normalized.split('\n').map((l) => l.trim()).filter(Boolean);
 
-  // Trim trailing boilerplate contact block if doc ends with "Layanan Kami" / "Hubungi Kami"
-  const lines: string[] = [];
-  for (let i = 0; i < rawLines.length; i++) {
-    const line = rawLines[i];
-    // Skip duplicate title on first line
-    if (
-      i === 0 &&
-      titleToSkip &&
-      line.replace(/^\d+[\.\)]\s*/, '').toLowerCase() === titleToSkip.toLowerCase()
-    ) {
-      continue;
+  let extractedTitle: string | undefined;
+  let startIndex = 0;
+
+  if (rawLines.length > 0) {
+    const firstLine = rawLines[0];
+    const cleanFirst = cleanArticleTitle(firstLine);
+    const matchesSkip =
+      Boolean(titleToSkip) &&
+      cleanFirst.toLowerCase() === cleanArticleTitle(titleToSkip || '').toLowerCase();
+    const looksLikeDocTitle =
+      rawLines.length > 1 &&
+      cleanFirst.length >= 5 &&
+      cleanFirst.length <= 180 &&
+      !/\.\s+[A-Z]/.test(cleanFirst) &&
+      !/^(?:\*|•|-|\d+[\.\)])\s+/.test(firstLine) &&
+      (!cleanFirst.endsWith('.') || matchesSkip);
+
+    if (looksLikeDocTitle || matchesSkip) {
+      extractedTitle = normalizeExtractedTitle(cleanFirst);
+      startIndex = 1;
     }
-    // Stop before raw contact card inside doc if we'll append structured SELECO CTA
-    if (/^hubungi kami$/i.test(line) && i >= rawLines.length - 8) {
-      break;
-    }
-    if (/^layanan kami$/i.test(line) && i >= rawLines.length - 15) {
-      break;
-    }
-    lines.push(line);
   }
+
+  const lines = rawLines.slice(startIndex);
 
   const blocks: GutenbergBlock[] = [];
   let blockSeq = 1;
@@ -410,15 +499,34 @@ export function convertPlainTextToBlocks(
 
     flushList();
 
-    // Detect Heading: short line (<= 95 chars), 2-14 words, no trailing period/comma/semicolon, or ends with ?
+    // Footer/contact subheadings inside doc
+    if (/^(layanan kami|hubungi kami)$/i.test(line)) {
+      blocks.push({
+        id: nextId(),
+        type: 'heading',
+        content: {
+          level: 3,
+          text: line,
+          align: 'left',
+        },
+      });
+      continue;
+    }
+
+    // Detect Heading: short line (<= 110 chars), 2-15 words, not phone/schedule/sentence
     const wordCount = line.split(/\s+/).length;
     const isPhoneOrNumber = /^[\d\s+\-().]+$/.test(line);
+    const isScheduleOrContactLine =
+      /^(melayani|admin|advisor|cs|kontak|whatsapp|telp|telepon|email)\b/i.test(line) ||
+      /\d{2}[.:]\d{2}/.test(line) ||
+      /^\+?[\d\s-]{7,}$/.test(line);
     const endsWithSentencePunct = /[.,;]$/.test(line);
     const isHeading =
       !isPhoneOrNumber &&
+      !isScheduleOrContactLine &&
       wordCount >= 2 &&
       wordCount <= 15 &&
-      line.length <= 95 &&
+      line.length <= 110 &&
       (line.endsWith('?') || (!endsWithSentencePunct && i < lines.length - 1));
 
     if (isHeading) {
@@ -445,61 +553,9 @@ export function convertPlainTextToBlocks(
 
   flushList();
 
-  // Add structured SELECO Services callout if JASA YANG DITAWARKAN was provided
-  if (meta?.jasaDitawarkan) {
-    const jasaList = meta.jasaDitawarkan
-      .split(',')
-      .map((s) => s.trim())
-      .filter(Boolean);
-    if (jasaList.length > 0) {
-      blocks.push({
-        id: nextId(),
-        type: 'heading',
-        content: {
-          level: 3,
-          text: `Layanan Pendampingan ${meta.bidang || 'SELECO'} yang Kami Sediakan`,
-          align: 'left',
-        },
-      });
-      blocks.push({
-        id: nextId(),
-        type: 'list',
-        content: {
-          listType: 'bullet',
-          items: jasaList,
-        },
-      });
-    }
-  }
-
-  if (meta?.targetPemasaran) {
-    blocks.push({
-      id: nextId(),
-      type: 'callout',
-      content: {
-        calloutType: 'info',
-        title: 'Relevan Bagi',
-        text: meta.targetPemasaran,
-      },
-    });
-  }
-
-  // Always add structured Consultation CTA
-  blocks.push({
-    id: nextId(),
-    type: 'cta',
-    content: {
-      ctaTitle: `Butuh Konsultasi ${meta?.bidang || 'Bisnis & Legalitas'}?`,
-      ctaDescription:
-        'Konsultasikan kebutuhan legalitas, perizinan, dan pendampingan Anda bersama tim konsultan SELECO.',
-      ctaButtonText: 'Jadwalkan Konsultasi',
-      ctaButtonUrl: '/kontak',
-    },
-  });
-
-  // Compute excerpt from first substantive paragraph
+  // Compute excerpt from first substantive paragraph of the Google Doc
   const firstPara = blocks.find((b) => b.type === 'paragraph' && (b.content.text || '').length > 40);
-  const rawExcerpt = firstPara?.content.text || meta?.jasaDitawarkan || '';
+  const rawExcerpt = firstPara?.content.text || blocks.find((b) => b.type === 'paragraph')?.content.text || '';
   const excerpt = rawExcerpt.length > 175 ? `${rawExcerpt.slice(0, 172).trim()}...` : rawExcerpt;
 
   // Estimate readTime
@@ -507,5 +563,5 @@ export function convertPlainTextToBlocks(
   const minutes = Math.max(2, Math.ceil(allWords / 180));
   const readTime = `${minutes} Menit Baca`;
 
-  return { blocks, excerpt, readTime };
+  return { extractedTitle, blocks, excerpt, readTime };
 }

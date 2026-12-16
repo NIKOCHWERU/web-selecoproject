@@ -8,11 +8,13 @@
     "category": "Pertanahan",
     "tags": [
       "Pertanahan",
-      "HGB",
-      "Perpanjangan HGB",
-      "Legal Due Diligence Tanah",
-      "BPN",
-      "Properti"
+      "Konsultasi status tanah HGB",
+      "Pemeriksaan masa berlaku HGB",
+      "Pendampingan perpanjangan atau pembaruan HGB",
+      "Legal due diligence tanah",
+      "Pendampingan pengurusan hak atas tanah",
+      "Penyelesaian sengketa pertanahan",
+      "Developer properti"
     ],
     "author": "Seleco Project",
     "authorRole": "Konsultan Pertanahan",
@@ -20,11 +22,11 @@
     "readTime": "4 Menit Baca",
     "metaTitle": "Benarkah Saat HGB Habis, Tanah Langsung Jadi Milik Negara? | SELECO",
     "metaDescription": "Pelajari status hukum tanah Hak Guna Bangunan (HGB) saat masa berlaku habis, prosedur perpanjangan atau pembaruan hak di BPN, serta perlindungan aset properti dan apartemen.",
-    "focusKeyword": "HGB habis",
+    "focusKeyword": "Konsultasi status tanah HGB",
     "status": "published",
     "featured": true,
     "createdAt": "2026-12-16T06:40:00.000Z",
-    "updatedAt": "2026-12-16T06:40:00.000Z",
+    "updatedAt": "2026-12-16T07:45:00.000Z",
     "blocks": [
       {
         "id": "hgb-1",
@@ -141,51 +143,105 @@
         "id": "hgb-14",
         "type": "paragraph",
         "content": {
-          "text": "Dengan demikian, anggapan bahwa tanah HGB otomatis menjadi milik negara setelah masa berlakunya habis tidak sepenuhnya tepat. Penentuan status tanah sangat bergantung pada kepemilikan awal tanah dan ketepatan pemegang HGB dalam mengurus perpanjangan haknya. Selama seluruh prosedur administrasi dipenuhi sesuai ketentuan, hak penggunaan tanah dan bangunan tetap dapat dipertahankan secara legal.",
+          "text": "Dengan demikian, anggapan bahwa tanah HGB otomatis menjadi milik negara setelah masa berlakunya habis tidak sepenuhnya tepat. Penentuan status tanah sangat bergantung pada kepemilikan awal tanah dan ketepatan pemegang HGB dalam mengurus perpanjangan haknya.",
           "align": "justify"
         }
       },
       {
         "id": "hgb-15",
-        "type": "callout",
+        "type": "paragraph",
         "content": {
-          "calloutType": "info",
-          "title": "Relevan Bagi",
-          "text": "Developer properti, perusahaan pemegang HGB, investor properti, pemilik ruko, pusat perbelanjaan, industri, serta masyarakat pemegang HGB."
+          "text": "Selama seluruh prosedur administrasi dipenuhi sesuai ketentuan, hak penggunaan tanah dan bangunan tetap dapat dipertahankan secara legal.",
+          "align": "justify"
         }
       },
       {
         "id": "hgb-16",
-        "type": "heading",
+        "type": "paragraph",
         "content": {
-          "level": 3,
-          "text": "Layanan Pendampingan Pertanahan SELECO Project",
-          "align": "left"
+          "text": "Apakah Anda memiliki pertanyaan atau kendala terkait Hak Guna Bangunan (HGB), perpanjangan hak tanah, legalitas properti, atau status hukum apartemen? Jangan menunggu hingga masa berlaku hak berakhir dan menimbulkan masalah di kemudian hari.",
+          "align": "justify"
         }
       },
       {
         "id": "hgb-17",
-        "type": "list",
+        "type": "paragraph",
         "content": {
-          "listType": "bullet",
-          "items": [
-            "Konsultasi status tanah HGB",
-            "Pemeriksaan masa berlaku HGB",
-            "Pendampingan perpanjangan atau pembaruan HGB",
-            "Legal due diligence tanah",
-            "Pendampingan pengurusan hak atas tanah",
-            "Penyelesaian sengketa pertanahan"
-          ]
+          "text": "Kami siap membantu Anda memberikan pendampingan serta solusi hukum terbaik, mulai dari konsultasi pertanahan, pengurusan legalitas, perizinan, hingga penyelesaian permasalahan hukum terkait tanah dan bangunan.",
+          "align": "justify"
         }
       },
       {
         "id": "hgb-18",
-        "type": "cta",
+        "type": "heading",
         "content": {
-          "ctaTitle": "Memiliki Pertanyaan atau Kendala Terkait HGB dan Pertanahan?",
-          "ctaDescription": "Jangan menunggu hingga masa berlaku hak berakhir. Konsultasikan status HGB, perpanjangan hak tanah, legalitas properti, atau status apartemen Anda bersama tim SELECO Project.",
-          "ctaButtonText": "Jadwalkan Konsultasi",
-          "ctaButtonUrl": "/kontak"
+          "level": 3,
+          "text": "Layanan Kami",
+          "align": "left"
+        }
+      },
+      {
+        "id": "hgb-19",
+        "type": "list",
+        "content": {
+          "listType": "bullet",
+          "items": [
+            "Bidang Hukum",
+            "Bidang Perizinan",
+            "Legalitas",
+            "Perpajakan",
+            "Keimigrasian & Pertanahan",
+            "Pengembangan & Pelatihan Sumber Daya Manusia"
+          ]
+        }
+      },
+      {
+        "id": "hgb-20",
+        "type": "heading",
+        "content": {
+          "level": 3,
+          "text": "Hubungi Kami",
+          "align": "left"
+        }
+      },
+      {
+        "id": "hgb-21",
+        "type": "paragraph",
+        "content": {
+          "text": "Admin",
+          "align": "left"
+        }
+      },
+      {
+        "id": "hgb-22",
+        "type": "paragraph",
+        "content": {
+          "text": "0822 1102 0022",
+          "align": "left"
+        }
+      },
+      {
+        "id": "hgb-23",
+        "type": "paragraph",
+        "content": {
+          "text": "Advisor",
+          "align": "left"
+        }
+      },
+      {
+        "id": "hgb-24",
+        "type": "paragraph",
+        "content": {
+          "text": "0821 4442 4311",
+          "align": "left"
+        }
+      },
+      {
+        "id": "hgb-25",
+        "type": "paragraph",
+        "content": {
+          "text": "Melayani konsultasi Senin – Jumat (09.00 – 17.00 WIB)",
+          "align": "left"
         }
       }
     ]

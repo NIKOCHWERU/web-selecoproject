@@ -294,7 +294,7 @@ export default function ArticleDashboard() {
     const rowsToImport =
       importTab === 'bulk'
         ? parsedRows
-        : singleForm.artikelTitle.trim()
+        : singleForm.artikelTitle.trim() || singleForm.artikelUrl?.trim() || singleForm.artikelBody?.trim()
         ? [singleForm]
         : [];
 
@@ -942,7 +942,7 @@ export default function ArticleDashboard() {
                   Import Artikel (Format Tabel &amp; Google Docs)
                 </h3>
                 <p className="text-xs text-muted-foreground mt-0.5">
-                  Mendukung kolom: <span className="font-mono text-foreground">NO | TARGET PEMASARAN | BIDANG | BERWENANG | JASA YANG DITAWARKAN | ARTIKEL | GAMBAR</span>
+                  Judul &amp; isi diambil langsung dari Google Docs. Kolom lain menjadi kategori, penulis, gambar, dan referensi hashtag/tag.
                 </p>
               </div>
               <button
@@ -1177,7 +1177,7 @@ export default function ArticleDashboard() {
                     onChange={(e) => setFetchGoogleDocs(e.target.checked)}
                     className="accent-[#dfa82e]"
                   />
-                  <span>Ambil isi artikel otomatis dari link Google Docs</span>
+                  <span>Ambil judul &amp; isi artikel otomatis dari link Google Docs</span>
                 </label>
 
                 <div className="flex items-center gap-2">
@@ -1243,6 +1243,16 @@ export default function ArticleDashboard() {
                               <strong className="text-foreground">Penulis:</strong> {r.article.author} ·{' '}
                               <strong className="text-foreground">Total Blok:</strong> {r.article.blocks?.length || 0}
                             </div>
+                            {r.article.tags && r.article.tags.length > 0 && (
+                              <div className="flex flex-wrap gap-1 pt-0.5">
+                                <strong className="text-foreground mr-1">Hashtag/Tags:</strong>
+                                {r.article.tags.map((t: string, idx: number) => (
+                                  <span key={idx} className="px-1.5 py-0.5 rounded bg-muted text-foreground/90">
+                                    #{t}
+                                  </span>
+                                ))}
+                              </div>
+                            )}
                             <div className="text-foreground/90 whitespace-pre-line">
                               {(r.article.blocks || [])
                                 .slice(0, 4)

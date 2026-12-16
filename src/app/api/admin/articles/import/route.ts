@@ -5,10 +5,12 @@ import { verifyAdminRequest } from '@/lib/authService';
 import { getArticles, saveArticle } from '@/lib/articleService';
 import {
   ImportedArticleRow,
+  buildTagsFromReference,
   cleanArticleTitle,
   convertPlainTextToBlocks,
   extractGoogleDocId,
   getCoverImageByCategory,
+  normalizeExtractedTitle,
   parseImageCell,
   toSlug,
 } from '@/lib/articleImportParser';
@@ -51,6 +53,7 @@ async function fetchPublicGoogleDocText(
       method: 'GET',
       redirect: 'follow',
       cache: 'no-store',
+      signal: AbortSignal.timeout(12000),
       headers: {
         'User-Agent':
           'Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/126.0.0.0 Safari/537.36',
@@ -136,7 +139,7 @@ export async function POST(request: Request) {
       savePreImportBackup(rows.length);
     }
 
-    const results: Array<{
+    type ImportResultRow = {
       no: string;
       title: string;
       slug: string;
@@ -146,81 +149,65 @@ export async function POST(request: Request) {
       blockCount: number;
       article?: Article;
       error?: string;
-    }> = [];
+    };
 
-    for (let idx = 0; idx < rows.length; idx++) {
-      const row = rows[idx];
-      const title = cleanArticleTitle(row.artikelTitle || '');
-      if (!title) {
-        results.push({
-          no: row.no || String(idx + 1),
-          title: '(Tanpa Judul)',
-          slug: '',
-          status: 'error',
-          docOk: false,
-          docStatus: 'Dilewati karena judul kosong',
-          blockCount: 0,
-          error: 'Judul artikel kosong',
-        });
-        continue;
+    const prepareRow = async (
+      row: ImportedArticleRow,
+      idx: number
+    ): Promise<{ result: ImportResultRow; preparedArticle?: Article }> => {
+      const rowTitle = cleanArticleTitle(row.artikelTitle || '');
+      const docId = extractGoogleDocId(row.artikelUrl);
+
+      if (!rowTitle && !docId && !(row.artikelBody && row.artikelBody.trim().length > 30)) {
+        return {
+          result: {
+            no: row.no || String(idx + 1),
+            title: '(Tanpa Judul)',
+            slug: '',
+            status: 'error',
+            docOk: false,
+            docStatus: 'Dilewati karena judul & link Google Docs kosong',
+            blockCount: 0,
+            error: 'Judul artikel kosong',
+          },
+        };
       }
 
-      const slug = toSlug(title) || `artikel-${Date.now()}-${idx + 1}`;
       const bidang = (row.bidang || 'Pertanahan').trim();
       const berwenang = (row.berwenang || 'Seleco Project').trim();
-      const jasaList = (row.jasaDitawarkan || '')
-        .split(',')
-        .map((s) => s.trim())
-        .filter(Boolean);
-      const targetList = (row.targetPemasaran || '')
-        .split(',')
-        .map((s) => s.trim())
-        .filter(Boolean);
+      const tags = buildTagsFromReference(bidang, row.jasaDitawarkan, row.targetPemasaran);
 
-      const tags = Array.from(new Set([bidang, ...jasaList.slice(0, 4), ...targetList.slice(0, 2)])).slice(0, 6);
-
+      let finalTitle = normalizeExtractedTitle(rowTitle) || 'Artikel Konsultasi SELECO';
       let blocks: GutenbergBlock[] = [];
       let excerpt = '';
       let readTime = '3 Menit Baca';
       let docOk = false;
       let docStatus = 'Kerangka artikel dibuat';
 
-      const docId = extractGoogleDocId(row.artikelUrl);
-
       if (row.artikelBody && row.artikelBody.trim().length > 30) {
-        const parsed = convertPlainTextToBlocks(row.artikelBody, title, {
-          targetPemasaran: row.targetPemasaran,
-          jasaDitawarkan: row.jasaDitawarkan,
-          bidang,
-        });
+        const parsed = convertPlainTextToBlocks(row.artikelBody, rowTitle);
+        finalTitle = parsed.extractedTitle || finalTitle;
         blocks = parsed.blocks;
         excerpt = parsed.excerpt;
         readTime = parsed.readTime;
         docOk = true;
-        docStatus = 'Isi diambil dari kolom naskah';
+        docStatus = `Judul & isi diambil dari naskah (${blocks.length} blok)`;
       } else if (fetchGoogleDocs && docId) {
         const docRes = await fetchPublicGoogleDocText(docId);
         if (docRes.ok && docRes.text) {
-          const parsed = convertPlainTextToBlocks(docRes.text, title, {
-            targetPemasaran: row.targetPemasaran,
-            jasaDitawarkan: row.jasaDitawarkan,
-            bidang,
-          });
+          const parsed = convertPlainTextToBlocks(docRes.text, rowTitle);
+          finalTitle = parsed.extractedTitle || finalTitle;
           blocks = parsed.blocks;
           excerpt = parsed.excerpt;
           readTime = parsed.readTime;
           docOk = true;
-          docStatus = `Isi Google Docs terambil (${blocks.length} blok)`;
+          docStatus = `Judul & isi Google Docs terambil (${blocks.length} blok)`;
         } else {
           const fallbackBody = [
-            `Pendahuluan`,
-            `Artikel ini membahas ${title.toLowerCase()} untuk mendukung kepastian hukum dan pengelolaan aspek ${bidang.toLowerCase()}.`,
+            'Pendahuluan',
+            `Artikel ini membahas ${finalTitle.toLowerCase()} dalam cakupan layanan ${bidang.toLowerCase()}.`,
           ].join('\n');
-          const parsed = convertPlainTextToBlocks(fallbackBody, title, {
-            targetPemasaran: row.targetPemasaran,
-            jasaDitawarkan: row.jasaDitawarkan,
-            bidang,
-          });
+          const parsed = convertPlainTextToBlocks(fallbackBody, finalTitle);
           blocks = parsed.blocks;
           excerpt = row.jasaDitawarkan
             ? `Panduan ${bidang}: ${row.jasaDitawarkan.slice(0, 150)}`
@@ -230,14 +217,10 @@ export async function POST(request: Request) {
         }
       } else {
         const fallbackBody = [
-          `Ringkasan Pembahasan`,
-          `Artikel ini membahas ${title.toLowerCase()} dalam lingkup layanan ${bidang}.`,
+          'Ringkasan Pembahasan',
+          `Artikel ini membahas ${finalTitle.toLowerCase()} dalam lingkup layanan ${bidang}.`,
         ].join('\n');
-        const parsed = convertPlainTextToBlocks(fallbackBody, title, {
-          targetPemasaran: row.targetPemasaran,
-          jasaDitawarkan: row.jasaDitawarkan,
-          bidang,
-        });
+        const parsed = convertPlainTextToBlocks(fallbackBody, finalTitle);
         blocks = parsed.blocks;
         excerpt = row.jasaDitawarkan
           ? `Panduan ${bidang}: ${row.jasaDitawarkan.slice(0, 150)}`
@@ -247,6 +230,7 @@ export async function POST(request: Request) {
           : 'Tanpa link Google Docs (kerangka dibuat)';
       }
 
+      const slug = toSlug(finalTitle) || `artikel-${Date.now()}-${idx + 1}`;
       const existing = existingArticles.find((a) => a.slug === slug);
       const today = new Date().toISOString().split('T')[0];
       const customCover = parseImageCell(row.gambar);
@@ -255,7 +239,7 @@ export async function POST(request: Request) {
       const preparedArticle: Article = {
         id: existing ? existing.id : `art-${Date.now()}-${idx}`,
         slug,
-        title,
+        title: finalTitle,
         excerpt,
         coverImage: customCover || existing?.coverImage || getCoverImageByCategory(bidang),
         category: bidang,
@@ -266,26 +250,50 @@ export async function POST(request: Request) {
         readTime,
         status: defaultStatus,
         featured: existing?.featured ?? false,
-        metaTitle: `${title} | SELECO`,
+        metaTitle: `${finalTitle} | SELECO`,
         metaDescription: excerpt,
-        focusKeyword: tags[0] || bidang,
+        focusKeyword: tags[1] || tags[0] || bidang,
         blocks,
         createdAt: existing?.createdAt || nowIso,
         updatedAt: nowIso,
       };
 
-      const finalArticle = dryRun ? preparedArticle : saveArticle(preparedArticle);
+      return {
+        preparedArticle,
+        result: {
+          no: row.no || String(idx + 1),
+          title: preparedArticle.title,
+          slug: preparedArticle.slug,
+          status: existing ? 'updated' : 'imported',
+          docOk,
+          docStatus,
+          blockCount: preparedArticle.blocks.length,
+          article: preparedArticle,
+        },
+      };
+    };
 
-      results.push({
-        no: row.no || String(idx + 1),
-        title: finalArticle.title,
-        slug: finalArticle.slug,
-        status: existing ? 'updated' : 'imported',
-        docOk,
-        docStatus,
-        blockCount: finalArticle.blocks.length,
-        article: finalArticle,
+    // Process rows in concurrent batches of 8 so large Excel sheets import quickly
+    const CONCURRENCY = 8;
+    const processed: Array<{ result: ImportResultRow; preparedArticle?: Article }> = new Array(rows.length);
+    for (let start = 0; start < rows.length; start += CONCURRENCY) {
+      const batch = rows.slice(start, start + CONCURRENCY);
+      const batchOut = await Promise.all(
+        batch.map((row, offset) => prepareRow(row, start + offset))
+      );
+      batchOut.forEach((item, offset) => {
+        processed[start + offset] = item;
       });
+    }
+
+    const results: ImportResultRow[] = [];
+    for (const item of processed) {
+      if (!dryRun && item.preparedArticle) {
+        const saved = saveArticle(item.preparedArticle);
+        results.push({ ...item.result, article: saved });
+      } else {
+        results.push(item.result);
+      }
     }
 
     const successCount = results.filter((r) => r.status !== 'error').length;
