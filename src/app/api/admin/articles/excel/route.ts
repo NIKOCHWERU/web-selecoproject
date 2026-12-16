@@ -1,4 +1,6 @@
 import { NextResponse } from 'next/server';
+import fs from 'fs';
+import path from 'path';
 import ExcelJS from 'exceljs';
 import { verifyAdminRequest } from '@/lib/authService';
 import { getArticles } from '@/lib/articleService';
@@ -25,8 +27,10 @@ function extractCellTextAndLink(cell: ExcelJS.Cell): { text: string; hyperlink?:
       text = String(val.text ?? val.result ?? '').trim();
     } else if ('richText' in val && Array.isArray(val.richText)) {
       text = val.richText.map((rt: any) => rt.text || '').join('').trim();
-    } else if ('result' in val && val.result !== undefined) {
+    } else if ('result' in val && val.result !== undefined && val.result !== null && String(val.result).trim()) {
       text = String(val.result).trim();
+    } else if ('formula' in val && val.formula) {
+      text = `=${String(val.formula).trim()}`;
     } else if ('text' in val && val.text !== undefined) {
       text = String(val.text).trim();
     } else {
@@ -231,6 +235,34 @@ export async function POST(request: Request) {
       return NextResponse.json({ success: false, error: 'Sheet Excel kosong.' }, { status: 400 });
     }
 
+    // Map any embedded images placed inside the GAMBAR column (0-indexed row & col in ExcelJS)
+    const embeddedByRow = new Map<number, string>();
+    const gambarColIdx = colMap.gambar || 7;
+    try {
+      const sheetImages = typeof worksheet.getImages === 'function' ? worksheet.getImages() : [];
+      if (sheetImages.length > 0) {
+        const uploadDir = path.join(process.cwd(), 'public', 'uploads');
+        if (!fs.existsSync(uploadDir)) {
+          fs.mkdirSync(uploadDir, { recursive: true });
+        }
+        for (const imgRef of sheetImages) {
+          const tl = (imgRef.range as any)?.tl;
+          if (!tl) continue;
+          const imgRowNum = Math.round(tl.nativeRow ?? tl.row ?? -1) + 1;
+          const imgColNum = Math.round(tl.nativeCol ?? tl.col ?? -1) + 1;
+          if (imgRowNum <= headerRowIndex || imgColNum !== gambarColIdx) continue;
+          const media = workbook.getImage(Number(imgRef.imageId));
+          if (!media || !media.buffer) continue;
+          const ext = (media.extension || 'png').replace(/[^a-z0-9]/gi, '') || 'png';
+          const filename = `excel-cover-${Date.now()}-${imgRowNum}.${ext}`;
+          fs.writeFileSync(path.join(uploadDir, filename), Buffer.from(media.buffer as ArrayBuffer));
+          embeddedByRow.set(imgRowNum, `/uploads/${filename}`);
+        }
+      }
+    } catch (imgErr) {
+      console.warn('Could not extract embedded Excel images:', imgErr);
+    }
+
     const parsedRows: ImportedArticleRow[] = [];
 
     worksheet.eachRow((row, rowNumber) => {
@@ -247,7 +279,7 @@ export async function POST(request: Request) {
       const berwenangCell = getCol(colMap.berwenang || 4);
       const jasaCell = getCol(colMap.jasa || 5);
       const artikelCell = getCol(colMap.artikel || 6);
-      const gambarCell = getCol(colMap.gambar || 7);
+      const gambarCell = getCol(gambarColIdx);
       const isiCell = colMap.isi ? getCol(colMap.isi) : { text: '', hyperlink: undefined };
 
       const parsedArt = artikelCell.hyperlink
@@ -260,7 +292,7 @@ export async function POST(request: Request) {
       if (!parsedArt.title && !parsedArt.url) return;
 
       const rawImg = gambarCell.hyperlink || gambarCell.text;
-      const gambar = parseImageCell(rawImg) || undefined;
+      const gambar = parseImageCell(rawImg) || embeddedByRow.get(rowNumber) || undefined;
 
       parsedRows.push({
         no: noCell.text || String(parsedRows.length + 1),

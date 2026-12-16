@@ -1,6 +1,6 @@
 'use client';
 
-import React, { useState, useEffect } from 'react';
+import React, { useState, useEffect, useRef } from 'react';
 import Link from 'next/link';
 import PageContainer from '@/components/layout/page-container';
 import { Heading } from '@/components/ui/heading';
@@ -82,6 +82,12 @@ export default function ArticleDashboard() {
   const [importResults, setImportResults] = useState<any[] | null>(null);
   const [stagedArticles, setStagedArticles] = useState<Article[] | null>(null);
   const [expandedStageIdx, setExpandedStageIdx] = useState<number | null>(null);
+  const [importProgress, setImportProgress] = useState<{
+    done: number;
+    total: number;
+    phase: 'fetch' | 'save';
+  } | null>(null);
+  const importAbortRef = useRef<AbortController | null>(null);
   const [singleForm, setSingleForm] = useState<ImportedArticleRow>({
     no: '1',
     targetPemasaran: '',
@@ -289,7 +295,7 @@ export default function ArticleDashboard() {
     e.target.value = '';
   };
 
-  // Tahap 1: Proses & Ambil Isi Google Docs (dryRun = true, belum simpan ke database)
+  // Tahap 1: Proses & Ambil Isi Google Docs per batch kecil agar tidak timeout (dryRun = true)
   const handleRunImportPreview = async () => {
     const rowsToImport =
       importTab === 'bulk'
@@ -303,68 +309,134 @@ export default function ArticleDashboard() {
       return;
     }
 
+    const controller = new AbortController();
+    importAbortRef.current = controller;
+
     setIsImporting(true);
-    setImportResults(null);
+    setImportResults([]);
     setStagedArticles(null);
+    setImportProgress({ done: 0, total: rowsToImport.length, phase: 'fetch' });
+
+    const CHUNK_SIZE = 15;
+    const allResults: any[] = [];
+    const allStaged: Article[] = [];
+    let wasAborted = false;
+
     try {
-      const res = await fetch('/api/admin/articles/import', {
-        method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({
-          rows: rowsToImport,
-          status: importStatus,
-          fetchGoogleDocs,
-          dryRun: true,
-        }),
-      });
-      const data = await res.json();
-      if (res.ok && data.success) {
-        const resList = data.results || [];
-        setImportResults(resList);
-        const validStaged = resList.filter((r: any) => r.article).map((r: any) => r.article as Article);
-        setStagedArticles(validStaged);
+      for (let start = 0; start < rowsToImport.length; start += CHUNK_SIZE) {
+        if (controller.signal.aborted) {
+          wasAborted = true;
+          break;
+        }
+        const chunk = rowsToImport.slice(start, start + CHUNK_SIZE);
+        const res = await fetch('/api/admin/articles/import', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          signal: controller.signal,
+          body: JSON.stringify({
+            rows: chunk,
+            status: importStatus,
+            fetchGoogleDocs,
+            dryRun: true,
+          }),
+        });
+        const data = await res.json();
+        if (!res.ok || !data.success) {
+          throw new Error(data.error || `Gagal memproses batch baris ${start + 1}-${start + chunk.length}`);
+        }
+
+        const chunkResults = data.results || [];
+        allResults.push(...chunkResults);
+        const chunkValid = chunkResults.filter((r: any) => r.article).map((r: any) => r.article as Article);
+        allStaged.push(...chunkValid);
+
+        setImportResults([...allResults]);
+        setImportProgress({
+          done: Math.min(start + chunk.length, rowsToImport.length),
+          total: rowsToImport.length,
+          phase: 'fetch',
+        });
+      }
+
+      if (allStaged.length > 0) {
+        setStagedArticles(allStaged);
         triggerToast(
-          `${validStaged.length} artikel siap ditinjau. Klik "Simpan Semua Perubahan" untuk menyimpan.`
+          wasAborted
+            ? `Proses dihentikan: ${allStaged.length} artikel sudah diproses dan siap ditinjau.`
+            : `${allStaged.length} artikel siap ditinjau. Klik "Simpan Semua Perubahan" untuk menyimpan.`
         );
       } else {
-        triggerToast(data.error || 'Gagal memproses artikel', 'error');
+        setImportResults(null);
+        triggerToast('Tidak ada artikel yang berhasil diproses.', 'error');
       }
-    } catch {
-      triggerToast('Terjadi kesalahan jaringan saat memproses import.', 'error');
+    } catch (err: any) {
+      if (err?.name === 'AbortError') {
+        if (allStaged.length > 0) {
+          setStagedArticles(allStaged);
+          triggerToast(`Proses dihentikan: ${allStaged.length} artikel sudah siap ditinjau.`);
+        } else {
+          setImportResults(null);
+          triggerToast('Proses import dibatalkan.');
+        }
+      } else {
+        if (allStaged.length > 0) {
+          setStagedArticles(allStaged);
+        }
+        triggerToast(err?.message || 'Terjadi kesalahan saat memproses import.', 'error');
+      }
     } finally {
+      importAbortRef.current = null;
       setIsImporting(false);
+      setImportProgress(null);
     }
   };
 
-  // Tahap 2: Simpan Semua Perubahan ke database (dengan backup untuk Undo)
+  // Tahap 2: Simpan Semua Perubahan ke database secara bertahap (dengan 1 backup untuk Undo)
   const handleCommitStagedImport = async () => {
     if (!stagedArticles || stagedArticles.length === 0) return;
     setIsCommittingImport(true);
+    setImportProgress({ done: 0, total: stagedArticles.length, phase: 'save' });
+
+    const SAVE_CHUNK_SIZE = 50;
+    let totalSaved = 0;
+
     try {
-      const res = await fetch('/api/admin/articles/import', {
-        method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({
-          articles: stagedArticles,
-          status: importStatus,
-          dryRun: false,
-        }),
-      });
-      const data = await res.json();
-      if (res.ok && data.success) {
-        triggerToast(`${data.importedCount} artikel berhasil disimpan!`);
-        setStagedArticles(null);
-        setImportResults(null);
-        setShowImportModal(false);
-        await fetchArticles();
-        await checkUndoStatus();
-      } else {
-        triggerToast(data.error || 'Gagal menyimpan hasil import', 'error');
+      for (let start = 0; start < stagedArticles.length; start += SAVE_CHUNK_SIZE) {
+        const chunk = stagedArticles.slice(start, start + SAVE_CHUNK_SIZE);
+        const res = await fetch('/api/admin/articles/import', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({
+            articles: chunk,
+            status: importStatus,
+            dryRun: false,
+            skipBackup: start > 0,
+            totalCount: stagedArticles.length,
+          }),
+        });
+        const data = await res.json();
+        if (!res.ok || !data.success) {
+          throw new Error(data.error || 'Gagal menyimpan hasil import');
+        }
+        totalSaved += data.importedCount || chunk.length;
+        setImportProgress({
+          done: Math.min(start + chunk.length, stagedArticles.length),
+          total: stagedArticles.length,
+          phase: 'save',
+        });
       }
-    } catch {
-      triggerToast('Terjadi kesalahan jaringan saat menyimpan.', 'error');
+
+      triggerToast(`${totalSaved} artikel berhasil disimpan!`);
+      setStagedArticles(null);
+      setImportResults(null);
+      setShowImportModal(false);
+      await fetchArticles();
+      await checkUndoStatus();
+    } catch (err: any) {
+      triggerToast(err?.message || 'Terjadi kesalahan jaringan saat menyimpan.', 'error');
     } finally {
       setIsCommittingImport(false);
+      setImportProgress(null);
     }
   };
 
@@ -1193,8 +1265,32 @@ export default function ArticleDashboard() {
                 </div>
               </div>
 
+              {/* Progress Bar Saat Memproses / Menyimpan Batch */}
+              {importProgress && (
+                <div className="rounded-xl border border-[#dfa82e]/40 bg-[#dfa82e]/5 p-3 space-y-2">
+                  <div className="flex items-center justify-between text-xs font-semibold text-foreground">
+                    <span>
+                      {importProgress.phase === 'fetch'
+                        ? `Mengambil artikel dari Google Docs: ${importProgress.done} / ${importProgress.total}`
+                        : `Menyimpan artikel ke website: ${importProgress.done} / ${importProgress.total}`}
+                    </span>
+                    <span className="text-[#dfa82e]">
+                      {Math.round((importProgress.done / Math.max(1, importProgress.total)) * 100)}%
+                    </span>
+                  </div>
+                  <div className="w-full h-2 rounded-full bg-muted overflow-hidden">
+                    <div
+                      className="h-full bg-[#dfa82e] transition-all duration-300"
+                      style={{
+                        width: `${Math.min(100, Math.round((importProgress.done / Math.max(1, importProgress.total)) * 100))}%`,
+                      }}
+                    />
+                  </div>
+                </div>
+              )}
+
               {/* Hasil Cek Google Docs & Pratinjau Sebelum Disimpan */}
-              {importResults && (
+              {importResults && importResults.length > 0 && (
                 <div className="rounded-xl border border-[#dfa82e]/40 bg-[#dfa82e]/5 p-3.5 space-y-2.5">
                   <div className="flex items-center justify-between gap-2">
                     <div className="font-bold text-foreground flex items-center gap-1.5">
@@ -1216,7 +1312,7 @@ export default function ArticleDashboard() {
                   </div>
 
                   <div className="space-y-2 max-h-60 overflow-y-auto pr-1">
-                    {importResults.map((r, i) => (
+                    {importResults.slice(0, 150).map((r, i) => (
                       <div key={i} className="rounded-lg bg-background/80 border border-border p-2.5 space-y-1.5">
                         <div className="flex items-center justify-between gap-2 text-xs">
                           <span className="text-foreground font-semibold truncate">{r.title}</span>
@@ -1282,12 +1378,16 @@ export default function ArticleDashboard() {
                   variant="outline"
                   size="sm"
                   onClick={() => {
+                    if (isImporting && importAbortRef.current) {
+                      importAbortRef.current.abort();
+                      return;
+                    }
                     setStagedArticles(null);
                     setImportResults(null);
                     setShowImportModal(false);
                   }}
                 >
-                  {stagedArticles ? 'Batalkan' : 'Tutup'}
+                  {isImporting ? 'Hentikan Proses' : stagedArticles ? 'Batalkan' : 'Tutup'}
                 </Button>
 
                 {stagedArticles && stagedArticles.length > 0 ? (
@@ -1301,7 +1401,11 @@ export default function ArticleDashboard() {
                     {isCommittingImport ? (
                       <>
                         <Icons.spinner className="size-3.5 animate-spin mr-1.5" />
-                        <span>Menyimpan...</span>
+                        <span>
+                          {importProgress
+                            ? `Menyimpan (${importProgress.done}/${importProgress.total})...`
+                            : 'Menyimpan...'}
+                        </span>
                       </>
                     ) : (
                       <>
@@ -1315,7 +1419,11 @@ export default function ArticleDashboard() {
                     {isImporting ? (
                       <>
                         <Icons.spinner className="size-3.5 animate-spin mr-1.5" />
-                        <span>Mengambil Google Docs...</span>
+                        <span>
+                          {importProgress
+                            ? `Mengambil (${importProgress.done}/${importProgress.total})...`
+                            : 'Mengambil Google Docs...'}
+                        </span>
                       </>
                     ) : (
                       <span>

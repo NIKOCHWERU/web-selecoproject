@@ -2,7 +2,7 @@ import { NextResponse } from 'next/server';
 import fs from 'fs';
 import path from 'path';
 import { verifyAdminRequest } from '@/lib/authService';
-import { getArticles, saveArticle } from '@/lib/articleService';
+import { getArticles, saveArticlesBatch } from '@/lib/articleService';
 import {
   ImportedArticleRow,
   buildTagsFromReference,
@@ -110,15 +110,16 @@ export async function POST(request: Request) {
 
     // Mode A: Commit pre-staged articles ("Simpan Semua Perubahan")
     if (!dryRun && stagedArticles && stagedArticles.length > 0) {
-      savePreImportBackup(stagedArticles.length);
-      const savedList: Article[] = [];
-      for (const art of stagedArticles) {
-        const saved = saveArticle({
-          ...art,
-          status: body?.status === 'published' || body?.status === 'draft' ? body.status : art.status || 'draft',
-        });
-        savedList.push(saved);
+      if (!body?.skipBackup) {
+        savePreImportBackup(Number(body?.totalCount) || stagedArticles.length);
       }
+      const normalizedStatus =
+        body?.status === 'published' || body?.status === 'draft' ? body.status : undefined;
+      const toSave = stagedArticles.map((art) => ({
+        ...art,
+        status: normalizedStatus || art.status || 'draft',
+      }));
+      const savedList = saveArticlesBatch(toSave);
       return NextResponse.json({
         success: true,
         importedCount: savedList.length,
@@ -237,11 +238,11 @@ export async function POST(request: Request) {
       const nowIso = new Date().toISOString();
 
       const preparedArticle: Article = {
-        id: existing ? existing.id : `art-${Date.now()}-${idx}`,
+        id: existing ? existing.id : `art-${Date.now()}-${idx}-${Math.random().toString(36).slice(2, 6)}`,
         slug,
         title: finalTitle,
         excerpt,
-        coverImage: customCover || existing?.coverImage || getCoverImageByCategory(bidang),
+        coverImage: customCover || existing?.coverImage || getCoverImageByCategory(bidang, finalTitle),
         category: bidang,
         tags,
         author: berwenang,
@@ -286,14 +287,18 @@ export async function POST(request: Request) {
       });
     }
 
-    const results: ImportResultRow[] = [];
-    for (const item of processed) {
-      if (!dryRun && item.preparedArticle) {
-        const saved = saveArticle(item.preparedArticle);
-        results.push({ ...item.result, article: saved });
-      } else {
-        results.push(item.result);
-      }
+    let results: ImportResultRow[] = [];
+    if (!dryRun) {
+      const toSave = processed.map((p) => p.preparedArticle).filter((a): a is Article => Boolean(a));
+      const savedList = saveArticlesBatch(toSave);
+      const savedBySlug = new Map(savedList.map((a) => [a.slug, a]));
+      results = processed.map((item) =>
+        item.preparedArticle
+          ? { ...item.result, article: savedBySlug.get(item.preparedArticle.slug) || item.preparedArticle }
+          : item.result
+      );
+    } else {
+      results = processed.map((item) => item.result);
     }
 
     const successCount = results.filter((r) => r.status !== 'error').length;

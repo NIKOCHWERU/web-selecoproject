@@ -69,13 +69,19 @@ export function getArticleById(id: string): Article | null {
   return articles.find(a => a.id === id) || null;
 }
 
-export function saveArticle(articleData: Partial<Article>): Article {
-  // Reject any article with malicious payloads
+function writeArticlesFile(articles: Article[]) {
+  const dir = path.dirname(articlesFilePath);
+  if (!fs.existsSync(dir)) {
+    fs.mkdirSync(dir, { recursive: true });
+  }
+  fs.writeFileSync(articlesFilePath, JSON.stringify(articles, null, 2), 'utf8');
+}
+
+function upsertArticleInList(articles: Article[], articleData: Partial<Article>): Article {
   if (isMaliciousArticle(articleData)) {
     throw new Error('Payload artikel ditolak: terdeteksi skrip atau karakter berbahaya (XSS Protection).');
   }
 
-  const articles = getArticles('all');
   const now = new Date().toISOString();
 
   // Sanitize fields
@@ -90,51 +96,30 @@ export function saveArticle(articleData: Partial<Article>): Article {
   const cleanAuthorRole = sanitizePlainText(articleData.authorRole) || 'Corporate Consultant';
   const cleanTags = (articleData.tags || []).map(t => sanitizePlainText(t)).filter(Boolean);
 
+  const index = articles.findIndex(
+    a => (articleData.id && a.id === articleData.id) || (cleanSlug && a.slug === cleanSlug)
+  );
+
   let finalArticle: Article;
 
-  if (articleData.id) {
-    const index = articles.findIndex(a => a.id === articleData.id);
-    if (index !== -1) {
-      finalArticle = {
-        ...articles[index],
-        ...articleData,
-        title: cleanTitle,
-        slug: cleanSlug,
-        excerpt: cleanExcerpt,
-        category: cleanCategory,
-        author: cleanAuthor,
-        authorRole: cleanAuthorRole,
-        tags: cleanTags,
-        updatedAt: now,
-      } as Article;
-      articles[index] = finalArticle;
-    } else {
-      finalArticle = {
-        id: articleData.id,
-        slug: cleanSlug,
-        title: cleanTitle,
-        excerpt: cleanExcerpt,
-        coverImage: articleData.coverImage || 'https://images.unsplash.com/photo-1521587760476-6c12a4b040da?auto=format&fit=crop&w=1200&q=80',
-        category: cleanCategory,
-        tags: cleanTags,
-        author: cleanAuthor,
-        authorRole: cleanAuthorRole,
-        publishedAt: articleData.publishedAt || now.split('T')[0],
-        readTime: articleData.readTime || '5 menit baca',
-        status: articleData.status || 'draft',
-        featured: Boolean(articleData.featured),
-        metaTitle: articleData.metaTitle ? sanitizePlainText(articleData.metaTitle) : undefined,
-        metaDescription: articleData.metaDescription ? sanitizePlainText(articleData.metaDescription) : undefined,
-        focusKeyword: articleData.focusKeyword ? sanitizePlainText(articleData.focusKeyword) : undefined,
-        blocks: articleData.blocks || [],
-        createdAt: now,
-        updatedAt: now,
-      };
-      articles.unshift(finalArticle);
-    }
+  if (index !== -1) {
+    finalArticle = {
+      ...articles[index],
+      ...articleData,
+      id: articles[index].id,
+      title: cleanTitle,
+      slug: cleanSlug,
+      excerpt: cleanExcerpt,
+      category: cleanCategory,
+      author: cleanAuthor,
+      authorRole: cleanAuthorRole,
+      tags: cleanTags,
+      updatedAt: now,
+    } as Article;
+    articles[index] = finalArticle;
   } else {
     finalArticle = {
-      id: `art-${Date.now()}`,
+      id: articleData.id || `art-${Date.now()}-${Math.random().toString(36).slice(2, 6)}`,
       slug: cleanSlug,
       title: cleanTitle,
       excerpt: cleanExcerpt,
@@ -151,23 +136,44 @@ export function saveArticle(articleData: Partial<Article>): Article {
       metaDescription: articleData.metaDescription ? sanitizePlainText(articleData.metaDescription) : undefined,
       focusKeyword: articleData.focusKeyword ? sanitizePlainText(articleData.focusKeyword) : undefined,
       blocks: articleData.blocks || [],
-      createdAt: now,
+      createdAt: articleData.createdAt || now,
       updatedAt: now,
     };
     articles.unshift(finalArticle);
   }
 
+  return finalArticle;
+}
+
+export function saveArticle(articleData: Partial<Article>): Article {
+  const articles = getArticles('all');
+  const finalArticle = upsertArticleInList(articles, articleData);
+
   try {
-    const dir = path.dirname(articlesFilePath);
-    if (!fs.existsSync(dir)) {
-      fs.mkdirSync(dir, { recursive: true });
-    }
-    fs.writeFileSync(articlesFilePath, JSON.stringify(articles, null, 2), 'utf8');
+    writeArticlesFile(articles);
   } catch (error) {
     console.error('Error writing articles.json:', error);
   }
 
   return finalArticle;
+}
+
+export function saveArticlesBatch(articleDataList: Partial<Article>[]): Article[] {
+  const articles = getArticles('all');
+  const saved: Article[] = [];
+
+  for (const item of articleDataList) {
+    saved.push(upsertArticleInList(articles, item));
+  }
+
+  try {
+    writeArticlesFile(articles);
+  } catch (error) {
+    console.error('Error writing articles.json batch:', error);
+    throw error;
+  }
+
+  return saved;
 }
 
 export function deleteArticle(id: string): boolean {

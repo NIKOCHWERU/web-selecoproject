@@ -104,21 +104,94 @@ export function extractGoogleDocId(url?: string): string | null {
   return match ? match[1] : null;
 }
 
-export function getCoverImageByCategory(bidang?: string): string {
-  const cat = (bidang || '').toLowerCase();
-  if (cat.includes('tanah') || cat.includes('properti') || cat.includes('bpn')) {
-    return 'https://images.unsplash.com/photo-1453945619913-79ec89a82c51?auto=format&fit=crop&w=1200&q=80';
+const COVER_IMAGE_POOLS: Record<string, string[]> = {
+  property: [
+    'https://images.unsplash.com/photo-1453945619913-79ec89a82c51?auto=format&fit=crop&w=1200&q=80',
+    'https://images.unsplash.com/photo-1507679799987-c73779587ccf?auto=format&fit=crop&w=1200&q=80',
+    'https://images.unsplash.com/photo-1450101499163-c8848c66ca85?auto=format&fit=crop&w=1200&q=80',
+  ],
+  legal: [
+    'https://images.unsplash.com/photo-1589829545856-d10d557cf95f?auto=format&fit=crop&w=1200&q=80',
+    'https://images.unsplash.com/photo-1479142506502-19b3a3b7ff33?auto=format&fit=crop&w=1200&q=80',
+    'https://images.unsplash.com/photo-1589994965851-a8f479c573a9?auto=format&fit=crop&w=1200&q=80',
+    'https://images.unsplash.com/photo-1505664194779-8beaceb93744?auto=format&fit=crop&w=1200&q=80',
+  ],
+  tax: [
+    'https://images.unsplash.com/photo-1450101499163-c8848c66ca85?auto=format&fit=crop&w=1200&q=80',
+    'https://images.unsplash.com/photo-1556157382-97eda2d62296?auto=format&fit=crop&w=1200&q=80',
+    'https://images.unsplash.com/photo-1507679799987-c73779587ccf?auto=format&fit=crop&w=1200&q=80',
+  ],
+  licensing: [
+    'https://images.unsplash.com/photo-1521587760476-6c12a4b040da?auto=format&fit=crop&w=1200&q=80',
+    'https://images.unsplash.com/photo-1521791136064-7986c2920216?auto=format&fit=crop&w=1200&q=80',
+    'https://images.unsplash.com/photo-1507679799987-c73779587ccf?auto=format&fit=crop&w=1200&q=80',
+  ],
+  immigration: [
+    'https://images.unsplash.com/photo-1521791136064-7986c2920216?auto=format&fit=crop&w=1200&q=80',
+    'https://images.unsplash.com/photo-1556157382-97eda2d62296?auto=format&fit=crop&w=1200&q=80',
+    'https://images.unsplash.com/photo-1521587760476-6c12a4b040da?auto=format&fit=crop&w=1200&q=80',
+  ],
+  hr: [
+    'https://images.unsplash.com/photo-1573496359142-b8d87734a5a2?auto=format&fit=crop&w=1200&q=80',
+    'https://images.unsplash.com/photo-1521791136064-7986c2920216?auto=format&fit=crop&w=1200&q=80',
+    'https://images.unsplash.com/photo-1556157382-97eda2d62296?auto=format&fit=crop&w=1200&q=80',
+  ],
+  general: [
+    'https://images.unsplash.com/photo-1521587760476-6c12a4b040da?auto=format&fit=crop&w=1200&q=80',
+    'https://images.unsplash.com/photo-1453945619913-79ec89a82c51?auto=format&fit=crop&w=1200&q=80',
+    'https://images.unsplash.com/photo-1450101499163-c8848c66ca85?auto=format&fit=crop&w=1200&q=80',
+    'https://images.unsplash.com/photo-1521791136064-7986c2920216?auto=format&fit=crop&w=1200&q=80',
+    'https://images.unsplash.com/photo-1589829545856-d10d557cf95f?auto=format&fit=crop&w=1200&q=80',
+    'https://images.unsplash.com/photo-1479142506502-19b3a3b7ff33?auto=format&fit=crop&w=1200&q=80',
+    'https://images.unsplash.com/photo-1507679799987-c73779587ccf?auto=format&fit=crop&w=1200&q=80',
+    'https://images.unsplash.com/photo-1556157382-97eda2d62296?auto=format&fit=crop&w=1200&q=80',
+  ],
+};
+
+function hashText(str: string): number {
+  let h = 0;
+  for (let i = 0; i < str.length; i++) {
+    h = (h * 31 + str.charCodeAt(i)) >>> 0;
   }
-  if (cat.includes('pajak') || cat.includes('tax')) {
-    return 'https://images.unsplash.com/photo-1450101499163-c8848c66ca85?auto=format&fit=crop&w=1200&q=80';
+  return h;
+}
+
+export function getCoverImageByCategory(bidang?: string, title?: string): string {
+  const combined = `${title || ''} ${bidang || ''}`.toLowerCase();
+  const titleLower = (title || '').toLowerCase();
+  const catLower = (bidang || '').toLowerCase();
+
+  let poolKey: keyof typeof COVER_IMAGE_POOLS = 'general';
+
+  if (/(tanah|hgb|hgu|shm|properti|apartemen|bangunan|ruko|bpn|ppat|slf|pbg|imb|konstruksi|sertifikat tanah)/.test(titleLower)) {
+    poolKey = 'property';
+  } else if (/(pajak|pph|ppn|npwp|pkp|spt|audit|bea|cukai|keuangan|fiskal|tax)/.test(titleLower)) {
+    poolKey = 'tax';
+  } else if (/(imigrasi|visa|kitas|kitap|paspor|tka|ekspatriat|wna|imta|rptka)/.test(titleLower)) {
+    poolKey = 'immigration';
+  } else if (/(karyawan|sdm|hr|pkwt|pkwtt|phk|tenaga kerja|ketenagakerjaan|upah|bpjs|pesangon|pelatihan)/.test(titleLower)) {
+    poolKey = 'hr';
+  } else if (/(kontrak|perjanjian|akta|sengketa|gugatan|pengadilan|pidana|perdata|arbitrase|mou|wanprestasi|hukum)/.test(titleLower)) {
+    poolKey = 'legal';
+  } else if (/(oss|nib|izin|perizinan|kbli|pendirian|pt|cv|pma|akuisisi|investasi|merek|hki|bpom|halal)/.test(titleLower)) {
+    poolKey = 'licensing';
+  } else if (catLower.includes('tanah') || catLower.includes('properti') || catLower.includes('bpn')) {
+    poolKey = 'property';
+  } else if (catLower.includes('pajak') || catLower.includes('tax')) {
+    poolKey = 'tax';
+  } else if (catLower.includes('imigrasi') || catLower.includes('tka') || catLower.includes('visa')) {
+    poolKey = 'immigration';
+  } else if (catLower.includes('sdm') || catLower.includes('tenaga') || catLower.includes('hr')) {
+    poolKey = 'hr';
+  } else if (catLower.includes('hukum') || catLower.includes('legal') || catLower.includes('sengketa')) {
+    poolKey = 'legal';
+  } else if (catLower.includes('izin') || catLower.includes('oss')) {
+    poolKey = 'licensing';
   }
-  if (cat.includes('imigrasi') || cat.includes('tka') || cat.includes('visa')) {
-    return 'https://images.unsplash.com/photo-1589994965851-a8f479c573a9?auto=format&fit=crop&w=1200&q=80';
-  }
-  if (cat.includes('sdm') || cat.includes('tenaga') || cat.includes('hr')) {
-    return 'https://images.unsplash.com/photo-1521791136064-7986c2920216?auto=format&fit=crop&w=1200&q=80';
-  }
-  return 'https://images.unsplash.com/photo-1521587760476-6c12a4b040da?auto=format&fit=crop&w=1200&q=80';
+
+  const pool = COVER_IMAGE_POOLS[poolKey];
+  const idx = hashText(combined || 'seleco') % pool.length;
+  return pool[idx];
 }
 
 export function toSlug(text: string): string {
@@ -452,7 +525,34 @@ export function convertPlainTextToBlocks(
     }
   }
 
-  const lines = rawLines.slice(startIndex);
+  const bodyLines = rawLines.slice(startIndex);
+  const lines: string[] = [];
+
+  for (let i = 0; i < bodyLines.length; i++) {
+    const line = bodyLines[i];
+    // Hapus blok boilerplate penutup ("Layanan Kami ... Hubungi Kami ... Melayani konsultasi ...")
+    if (
+      i >= Math.max(1, bodyLines.length - 25) &&
+      /^(layanan kami|hubungi kami)\s*:?$/i.test(line)
+    ) {
+      break;
+    }
+    lines.push(line);
+  }
+
+  // Bersihkan sisa baris kontak di ujung jika muncul tanpa judul "Hubungi Kami"
+  while (lines.length > 0) {
+    const last = lines[lines.length - 1];
+    if (
+      /^(admin|advisor)\s*:?$/i.test(last) ||
+      /^[\d\s+\-().]{7,20}$/.test(last) ||
+      /^melayani\s+konsultasi\b/i.test(last)
+    ) {
+      lines.pop();
+    } else {
+      break;
+    }
+  }
 
   const blocks: GutenbergBlock[] = [];
   let blockSeq = 1;
@@ -498,20 +598,6 @@ export function convertPlainTextToBlocks(
     }
 
     flushList();
-
-    // Footer/contact subheadings inside doc
-    if (/^(layanan kami|hubungi kami)$/i.test(line)) {
-      blocks.push({
-        id: nextId(),
-        type: 'heading',
-        content: {
-          level: 3,
-          text: line,
-          align: 'left',
-        },
-      });
-      continue;
-    }
 
     // Detect Heading: short line (<= 110 chars), 2-15 words, not phone/schedule/sentence
     const wordCount = line.split(/\s+/).length;
