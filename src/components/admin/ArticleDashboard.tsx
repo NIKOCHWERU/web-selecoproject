@@ -40,7 +40,18 @@ import {
   parseSpreadsheetRows,
 } from '@/lib/articleImportParser';
 import { compressImageToDataUrl } from '@/lib/imageUtils';
-import { FileSpreadsheet, Upload, X, CheckCircle2, AlertCircle, Link2, Download } from 'lucide-react';
+import {
+  FileSpreadsheet,
+  Upload,
+  X,
+  CheckCircle2,
+  AlertCircle,
+  Link2,
+  Download,
+  Undo2,
+  Save,
+  Eye,
+} from 'lucide-react';
 
 export default function ArticleDashboard() {
   const [articles, setArticles] = useState<Article[]>([]);
@@ -64,7 +75,13 @@ export default function ArticleDashboard() {
   const [importStatus, setImportStatus] = useState<'published' | 'draft'>('published');
   const [fetchGoogleDocs, setFetchGoogleDocs] = useState<boolean>(true);
   const [isImporting, setIsImporting] = useState<boolean>(false);
+  const [isUploadingExcel, setIsUploadingExcel] = useState<boolean>(false);
+  const [isCommittingImport, setIsCommittingImport] = useState<boolean>(false);
+  const [isUndoingImport, setIsUndoingImport] = useState<boolean>(false);
+  const [canUndoImport, setCanUndoImport] = useState<{ canUndo: boolean; importedCount?: number }>({ canUndo: false });
   const [importResults, setImportResults] = useState<any[] | null>(null);
+  const [stagedArticles, setStagedArticles] = useState<Article[] | null>(null);
+  const [expandedStageIdx, setExpandedStageIdx] = useState<number | null>(null);
   const [singleForm, setSingleForm] = useState<ImportedArticleRow>({
     no: '1',
     targetPemasaran: '',
@@ -94,8 +111,21 @@ export default function ArticleDashboard() {
     }
   };
 
+  const checkUndoStatus = async () => {
+    try {
+      const res = await fetch('/api/admin/articles/import/undo', { cache: 'no-store' });
+      if (res.ok) {
+        const data = await res.json();
+        setCanUndoImport({ canUndo: Boolean(data.canUndo), importedCount: data.importedCount });
+      }
+    } catch {
+      // ignore
+    }
+  };
+
   useEffect(() => {
     fetchArticles();
+    checkUndoStatus();
   }, []);
 
   const triggerToast = (text: string, type: 'success' | 'error' = 'success') => {
@@ -169,6 +199,7 @@ export default function ArticleDashboard() {
   const handleRawImportChange = (val: string) => {
     setRawImportText(val);
     setImportResults(null);
+    setStagedArticles(null);
     setParsedRows(parseSpreadsheetRows(val));
   };
 
@@ -183,29 +214,67 @@ export default function ArticleDashboard() {
     }
   };
 
-  const handleUploadCsv = (e: React.ChangeEvent<HTMLInputElement>) => {
+  const handleUploadSpreadsheetFile = async (e: React.ChangeEvent<HTMLInputElement>) => {
     const file = e.target.files?.[0];
     if (!file) return;
+    e.target.value = '';
+
+    const ext = file.name.toLowerCase().split('.').pop() || '';
+    if (ext === 'xlsx' || ext === 'xls') {
+      setIsUploadingExcel(true);
+      setImportResults(null);
+      setStagedArticles(null);
+      try {
+        const fd = new FormData();
+        fd.append('file', file);
+        const res = await fetch('/api/admin/articles/excel', {
+          method: 'POST',
+          body: fd,
+        });
+        const data = await res.json();
+        if (res.ok && data.success && Array.isArray(data.rows)) {
+          setParsedRows(data.rows);
+          setRawImportText(
+            data.rows
+              .map((r: ImportedArticleRow) =>
+                [
+                  r.no || '',
+                  r.targetPemasaran,
+                  r.bidang,
+                  r.berwenang,
+                  r.jasaDitawarkan,
+                  r.artikelUrl ? `[${r.artikelTitle}](${r.artikelUrl})` : r.artikelTitle,
+                  r.gambar || '',
+                ].join('\t')
+              )
+              .join('\n')
+          );
+          triggerToast(data.message || `${data.rows.length} baris Excel berhasil dibaca!`);
+        } else {
+          triggerToast(data.error || 'Gagal membaca file Excel', 'error');
+        }
+      } catch {
+        triggerToast('Terjadi kesalahan saat membaca file Excel.', 'error');
+      } finally {
+        setIsUploadingExcel(false);
+      }
+      return;
+    }
+
     const reader = new FileReader();
     reader.onload = () => {
       const content = String(reader.result || '');
       handleRawImportChange(content);
     };
     reader.readAsText(file, 'utf-8');
-    e.target.value = '';
   };
 
-  const handleDownloadTemplateCsv = () => {
-    const header = 'NO,TARGET PEMASARAN,BIDANG,BERWENANG,JASA YANG DITAWARKAN,ARTIKEL,GAMBAR';
-    const sample =
-      '1,"Developer properti, perusahaan pemegang HGB, investor properti","Pertanahan","Seleco Project","Konsultasi status tanah HGB, perpanjangan HGB, legal due diligence tanah","[1. BENARKAH SAAT HGB HABIS, TANAH LANGSUNG JADI MILIK NEGARA?](https://docs.google.com/document/d/1FoFTFe8cElu_W9iewW32y1s9W2pKrEwPCTdS29DD5rg/edit)","https://images.unsplash.com/photo-1453945619913-79ec89a82c51?auto=format&fit=crop&w=1200&q=80"';
-    const blob = new Blob([`${header}\n${sample}\n`], { type: 'text/csv;charset=utf-8;' });
-    const url = URL.createObjectURL(blob);
-    const a = document.createElement('a');
-    a.href = url;
-    a.download = 'template-import-artikel-seleco.csv';
-    a.click();
-    URL.revokeObjectURL(url);
+  const handleDownloadTemplateExcel = () => {
+    window.location.href = '/api/admin/articles/excel?mode=template';
+  };
+
+  const handleExportExcel = () => {
+    window.location.href = '/api/admin/articles/excel?mode=export';
   };
 
   const handleUploadSingleCover = async (e: React.ChangeEvent<HTMLInputElement>) => {
@@ -220,7 +289,8 @@ export default function ArticleDashboard() {
     e.target.value = '';
   };
 
-  const handleRunImport = async () => {
+  // Tahap 1: Proses & Ambil Isi Google Docs (dryRun = true, belum simpan ke database)
+  const handleRunImportPreview = async () => {
     const rowsToImport =
       importTab === 'bulk'
         ? parsedRows
@@ -229,12 +299,13 @@ export default function ArticleDashboard() {
         : [];
 
     if (rowsToImport.length === 0) {
-      triggerToast('Isi atau tempel minimal 1 baris artikel terlebih dahulu.', 'error');
+      triggerToast('Isi, tempel tabel, atau upload file Excel minimal 1 baris artikel terlebih dahulu.', 'error');
       return;
     }
 
     setIsImporting(true);
     setImportResults(null);
+    setStagedArticles(null);
     try {
       const res = await fetch('/api/admin/articles/import', {
         method: 'POST',
@@ -243,20 +314,78 @@ export default function ArticleDashboard() {
           rows: rowsToImport,
           status: importStatus,
           fetchGoogleDocs,
+          dryRun: true,
         }),
       });
       const data = await res.json();
       if (res.ok && data.success) {
-        setImportResults(data.results || []);
-        triggerToast(`${data.importedCount} artikel berhasil di-import!`);
-        fetchArticles();
+        const resList = data.results || [];
+        setImportResults(resList);
+        const validStaged = resList.filter((r: any) => r.article).map((r: any) => r.article as Article);
+        setStagedArticles(validStaged);
+        triggerToast(
+          `${validStaged.length} artikel siap ditinjau. Klik "Simpan Semua Perubahan" untuk menyimpan.`
+        );
       } else {
-        triggerToast(data.error || 'Gagal mengimport artikel', 'error');
+        triggerToast(data.error || 'Gagal memproses artikel', 'error');
       }
-    } catch (err) {
-      triggerToast('Terjadi kesalahan jaringan saat import.', 'error');
+    } catch {
+      triggerToast('Terjadi kesalahan jaringan saat memproses import.', 'error');
     } finally {
       setIsImporting(false);
+    }
+  };
+
+  // Tahap 2: Simpan Semua Perubahan ke database (dengan backup untuk Undo)
+  const handleCommitStagedImport = async () => {
+    if (!stagedArticles || stagedArticles.length === 0) return;
+    setIsCommittingImport(true);
+    try {
+      const res = await fetch('/api/admin/articles/import', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({
+          articles: stagedArticles,
+          status: importStatus,
+          dryRun: false,
+        }),
+      });
+      const data = await res.json();
+      if (res.ok && data.success) {
+        triggerToast(`${data.importedCount} artikel berhasil disimpan!`);
+        setStagedArticles(null);
+        setImportResults(null);
+        setShowImportModal(false);
+        await fetchArticles();
+        await checkUndoStatus();
+      } else {
+        triggerToast(data.error || 'Gagal menyimpan hasil import', 'error');
+      }
+    } catch {
+      triggerToast('Terjadi kesalahan jaringan saat menyimpan.', 'error');
+    } finally {
+      setIsCommittingImport(false);
+    }
+  };
+
+  // Undo Import Terakhir
+  const handleUndoLastImport = async () => {
+    if (!confirm('Batalkan hasil import terakhir dan kembalikan daftar artikel seperti sebelumnya?')) return;
+    setIsUndoingImport(true);
+    try {
+      const res = await fetch('/api/admin/articles/import/undo', { method: 'POST' });
+      const data = await res.json();
+      if (res.ok && data.success) {
+        triggerToast(data.message || 'Import terakhir berhasil dibatalkan!');
+        setCanUndoImport({ canUndo: false });
+        fetchArticles();
+      } else {
+        triggerToast(data.error || 'Gagal membatalkan import', 'error');
+      }
+    } catch {
+      triggerToast('Terjadi kesalahan jaringan saat undo import.', 'error');
+    } finally {
+      setIsUndoingImport(false);
     }
   };
 
@@ -312,19 +441,37 @@ export default function ArticleDashboard() {
       {/* Header Heading with New Article Action */}
       <Heading
         title="Dashboard Artikel &amp; Publikasi"
-        description="Kelola artikel regulasi, berita perizinan, perpajakan, imigrasi, pertanahan dan SDM dengan editor Gutenberg atau import tabel."
+        description="Kelola artikel regulasi, import/export Excel (.xlsx), dan ambil isi artikel langsung dari Google Docs."
         action={
           <div className="flex flex-wrap items-center gap-2">
+            {canUndoImport.canUndo && (
+              <Button
+                variant="outline"
+                size="sm"
+                onClick={handleUndoLastImport}
+                disabled={isUndoingImport}
+                className="border-amber-500/50 text-amber-300 hover:bg-amber-500/10"
+              >
+                <Undo2 className="size-4 mr-1.5" />
+                <span>{isUndoingImport ? 'Membatalkan...' : 'Undo Import Terakhir'}</span>
+              </Button>
+            )}
+            <Button variant="outline" size="sm" onClick={handleExportExcel}>
+              <Download className="size-4 mr-1.5 text-emerald-400" />
+              <span>Export Excel (.xlsx)</span>
+            </Button>
             <Button
               variant="outline"
               size="sm"
               onClick={() => {
                 setImportResults(null);
+                setStagedArticles(null);
+                setExpandedStageIdx(null);
                 setShowImportModal(true);
               }}
             >
               <FileSpreadsheet className="size-4 mr-1.5 text-[#dfa82e]" />
-              <span>Import Tabel / Excel</span>
+              <span>Import Excel / Tabel</span>
             </Button>
             <Button onClick={handleCreateNew} size="sm">
               <Icons.add className="size-4 mr-1.5" />
@@ -333,6 +480,24 @@ export default function ArticleDashboard() {
           </div>
         }
       />
+
+      {canUndoImport.canUndo && (
+        <div className="rounded-xl border border-amber-500/30 bg-amber-950/20 px-4 py-2.5 flex flex-wrap items-center justify-between gap-2 text-xs">
+          <span className="text-amber-200">
+            Tersedia titik pemulihan dari <strong>Import Terakhir</strong> ({canUndoImport.importedCount || 0} artikel). Jika ada kesalahan, Anda bisa mengembalikan data sebelumnya.
+          </span>
+          <Button
+            variant="outline"
+            size="sm"
+            onClick={handleUndoLastImport}
+            disabled={isUndoingImport}
+            className="h-7 border-amber-500/50 text-amber-300 hover:bg-amber-500/15"
+          >
+            <Undo2 className="size-3.5 mr-1" />
+            <span>Undo Import</span>
+          </Button>
+        </div>
+      )}
 
       {/* METRIC CARDS (Shadcn UI Dashboard format) */}
       <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-4">
@@ -828,21 +993,26 @@ export default function ArticleDashboard() {
                   <div className="flex flex-wrap items-center justify-between gap-2 bg-muted/40 border border-border rounded-xl p-3">
                     <div className="space-y-0.5">
                       <p className="font-semibold text-foreground">
-                        Cara paling mudah: Blok baris di Google Sheets / Excel lalu Ctrl+C dan Ctrl+V di kotak bawah.
+                        Upload file Excel (.xlsx) agar link Google Docs terbaca utuh, atau Ctrl+C / Ctrl+V langsung dari Google Sheets.
                       </p>
                       <p className="text-muted-foreground">
-                        Link Google Docs di kolom ARTIKEL otomatis terbaca beserta teksnya (selama akses doc diset publik).
+                        Pastikan Google Docs diset Share: <strong>Siapa saja yang memiliki link (Anyone with the link)</strong> agar isi artikel terambil otomatis.
                       </p>
                     </div>
-                    <div className="flex items-center gap-2 shrink-0">
-                      <Button type="button" variant="outline" size="sm" onClick={handleDownloadTemplateCsv}>
-                        <Download className="w-3.5 h-3.5 mr-1.5" />
-                        Template CSV
+                    <div className="flex flex-wrap items-center gap-2 shrink-0">
+                      <Button type="button" variant="outline" size="sm" onClick={handleDownloadTemplateExcel}>
+                        <Download className="w-3.5 h-3.5 mr-1.5 text-emerald-400" />
+                        Template Excel (.xlsx)
                       </Button>
-                      <label className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-md bg-secondary hover:bg-secondary/80 text-secondary-foreground font-semibold cursor-pointer">
+                      <label className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-md bg-[#dfa82e] hover:bg-[#eab946] text-[#0a1420] font-bold cursor-pointer">
                         <Upload className="w-3.5 h-3.5" />
-                        <span>Upload CSV/TSV</span>
-                        <input type="file" accept=".csv,.tsv,.txt" onChange={handleUploadCsv} className="hidden" />
+                        <span>{isUploadingExcel ? 'Membaca Excel...' : 'Upload Excel (.xlsx) / CSV'}</span>
+                        <input
+                          type="file"
+                          accept=".xlsx,.xls,.csv,.tsv,.txt"
+                          onChange={handleUploadSpreadsheetFile}
+                          className="hidden"
+                        />
                       </label>
                     </div>
                   </div>
@@ -1023,42 +1193,128 @@ export default function ArticleDashboard() {
                 </div>
               </div>
 
-              {/* Laporan Hasil Import */}
+              {/* Hasil Cek Google Docs & Pratinjau Sebelum Disimpan */}
               {importResults && (
-                <div className="rounded-xl border border-emerald-500/30 bg-emerald-950/20 p-3 space-y-1.5">
-                  <div className="font-bold text-emerald-300 flex items-center gap-1.5">
-                    <CheckCircle2 className="w-4 h-4" />
-                    <span>Hasil Import:</span>
-                  </div>
-                  {importResults.map((r, i) => (
-                    <div key={i} className="flex items-center justify-between gap-2 text-xs py-1 border-b border-white/5 last:border-0">
-                      <span className="text-foreground font-medium truncate">{r.title}</span>
-                      <span className={r.status === 'error' ? 'text-rose-400' : 'text-emerald-300 shrink-0'}>
-                        {r.docStatus}
+                <div className="rounded-xl border border-[#dfa82e]/40 bg-[#dfa82e]/5 p-3.5 space-y-2.5">
+                  <div className="flex items-center justify-between gap-2">
+                    <div className="font-bold text-foreground flex items-center gap-1.5">
+                      <CheckCircle2 className="w-4 h-4 text-[#dfa82e]" />
+                      <span>
+                        Pratinjau Hasil Import ({stagedArticles?.length || 0} Artikel) — Belum Disimpan ke Website
                       </span>
                     </div>
-                  ))}
+                    <button
+                      type="button"
+                      onClick={() => {
+                        setImportResults(null);
+                        setStagedArticles(null);
+                      }}
+                      className="text-xs text-rose-400 hover:underline font-semibold cursor-pointer"
+                    >
+                      Batalkan Pratinjau
+                    </button>
+                  </div>
+
+                  <div className="space-y-2 max-h-60 overflow-y-auto pr-1">
+                    {importResults.map((r, i) => (
+                      <div key={i} className="rounded-lg bg-background/80 border border-border p-2.5 space-y-1.5">
+                        <div className="flex items-center justify-between gap-2 text-xs">
+                          <span className="text-foreground font-semibold truncate">{r.title}</span>
+                          <div className="flex items-center gap-2 shrink-0">
+                            <span className={r.docOk ? 'text-emerald-400 font-semibold' : 'text-amber-300'}>
+                              {r.docStatus}
+                            </span>
+                            {r.article && (
+                              <button
+                                type="button"
+                                onClick={() => setExpandedStageIdx(expandedStageIdx === i ? null : i)}
+                                className="inline-flex items-center gap-1 px-2 py-0.5 rounded bg-muted hover:bg-muted/80 text-foreground text-[11px] font-semibold cursor-pointer"
+                              >
+                                <Eye className="w-3 h-3" />
+                                <span>{expandedStageIdx === i ? 'Tutup' : 'Cek Isi'}</span>
+                              </button>
+                            )}
+                          </div>
+                        </div>
+                        {expandedStageIdx === i && r.article && (
+                          <div className="mt-1.5 pt-2 border-t border-border text-[11px] text-muted-foreground space-y-1 max-h-36 overflow-y-auto">
+                            <div>
+                              <strong className="text-foreground">Kategori:</strong> {r.article.category} ·{' '}
+                              <strong className="text-foreground">Penulis:</strong> {r.article.author} ·{' '}
+                              <strong className="text-foreground">Total Blok:</strong> {r.article.blocks?.length || 0}
+                            </div>
+                            <div className="text-foreground/90 whitespace-pre-line">
+                              {(r.article.blocks || [])
+                                .slice(0, 4)
+                                .map((b: any) => b.content?.text || (b.content?.items || []).join('; '))
+                                .filter(Boolean)
+                                .join('\n')}
+                            </div>
+                          </div>
+                        )}
+                      </div>
+                    ))}
+                  </div>
                 </div>
               )}
             </div>
 
             {/* Footer */}
-            <div className="p-4 border-t border-border flex items-center justify-end gap-2 bg-muted/20">
-              <Button type="button" variant="outline" size="sm" onClick={() => setShowImportModal(false)}>
-                Tutup
-              </Button>
-              <Button type="button" size="sm" onClick={handleRunImport} disabled={isImporting}>
-                {isImporting ? (
-                  <>
-                    <Icons.spinner className="size-3.5 animate-spin mr-1.5" />
-                    <span>Mengimport...</span>
-                  </>
+            <div className="p-4 border-t border-border flex flex-wrap items-center justify-between gap-2 bg-muted/20">
+              <div className="text-[11px] text-muted-foreground">
+                {stagedArticles && stagedArticles.length > 0
+                  ? 'Periksa hasil di atas, lalu klik "Simpan Semua Perubahan" untuk menyimpan ke website.'
+                  : 'Langkah 1: Proses & Cek Google Docs -> Langkah 2: Simpan Semua Perubahan.'}
+              </div>
+              <div className="flex items-center gap-2">
+                <Button
+                  type="button"
+                  variant="outline"
+                  size="sm"
+                  onClick={() => {
+                    setStagedArticles(null);
+                    setImportResults(null);
+                    setShowImportModal(false);
+                  }}
+                >
+                  {stagedArticles ? 'Batalkan' : 'Tutup'}
+                </Button>
+
+                {stagedArticles && stagedArticles.length > 0 ? (
+                  <Button
+                    type="button"
+                    size="sm"
+                    onClick={handleCommitStagedImport}
+                    disabled={isCommittingImport}
+                    className="bg-[#dfa82e] hover:bg-[#eab946] text-[#0a1420] font-bold"
+                  >
+                    {isCommittingImport ? (
+                      <>
+                        <Icons.spinner className="size-3.5 animate-spin mr-1.5" />
+                        <span>Menyimpan...</span>
+                      </>
+                    ) : (
+                      <>
+                        <Save className="size-3.5 mr-1.5" />
+                        <span>Simpan Semua Perubahan ({stagedArticles.length})</span>
+                      </>
+                    )}
+                  </Button>
                 ) : (
-                  <span>
-                    Import {importTab === 'bulk' ? `${parsedRows.length || 0} ` : ''}Artikel Sekarang
-                  </span>
+                  <Button type="button" size="sm" onClick={handleRunImportPreview} disabled={isImporting}>
+                    {isImporting ? (
+                      <>
+                        <Icons.spinner className="size-3.5 animate-spin mr-1.5" />
+                        <span>Mengambil Google Docs...</span>
+                      </>
+                    ) : (
+                      <span>
+                        Proses &amp; Cek {importTab === 'bulk' ? `${parsedRows.length || 0} ` : ''}Artikel
+                      </span>
+                    )}
+                  </Button>
                 )}
-              </Button>
+              </div>
             </div>
           </div>
         </div>

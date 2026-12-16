@@ -1,4 +1,6 @@
 import { NextResponse } from 'next/server';
+import fs from 'fs';
+import path from 'path';
 import { verifyAdminRequest } from '@/lib/authService';
 import { getArticles, saveArticle } from '@/lib/articleService';
 import {
@@ -14,20 +16,60 @@ import { Article, GutenbergBlock } from '@/types/article';
 
 export const dynamic = 'force-dynamic';
 
-async function fetchPublicGoogleDocText(docId: string): Promise<{ ok: boolean; text?: string; reason?: string }> {
+const articlesFilePath = path.join(process.cwd(), 'src', 'data', 'articles.json');
+const backupFilePath = path.join(process.cwd(), 'src', 'data', 'articlesImportBackup.json');
+
+function savePreImportBackup(importedCount: number) {
+  try {
+    const current = fs.existsSync(articlesFilePath)
+      ? JSON.parse(fs.readFileSync(articlesFilePath, 'utf8'))
+      : [];
+    fs.writeFileSync(
+      backupFilePath,
+      JSON.stringify(
+        {
+          createdAt: new Date().toISOString(),
+          importedCount,
+          articles: current,
+        },
+        null,
+        2
+      ),
+      'utf8'
+    );
+  } catch (err) {
+    console.error('Failed to write import backup:', err);
+  }
+}
+
+async function fetchPublicGoogleDocText(
+  docId: string
+): Promise<{ ok: boolean; text?: string; reason?: string }> {
   try {
     const url = `https://docs.google.com/document/d/${docId}/export?format=txt`;
     const res = await fetch(url, {
       method: 'GET',
       redirect: 'follow',
       cache: 'no-store',
+      headers: {
+        'User-Agent':
+          'Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/126.0.0.0 Safari/537.36',
+        Accept: 'text/plain,text/html,*/*;q=0.8',
+      },
     });
 
     const contentType = res.headers.get('content-type') || '';
+    if (res.status === 401 || res.status === 403) {
+      return {
+        ok: false,
+        reason: `Google Docs terkunci (HTTP ${res.status}): ubah Share ke "Anyone with the link"`,
+      };
+    }
+
     if (!res.ok || !contentType.includes('text/plain')) {
       return {
         ok: false,
-        reason: 'Dokumen Google Docs bersifat privat / perlu akses publik ("Anyone with the link")',
+        reason: `Google Docs belum publik (HTTP ${res.status}): ubah Share ke "Siapa saja yang memiliki link"`,
       };
     }
 
@@ -35,7 +77,7 @@ async function fetchPublicGoogleDocText(docId: string): Promise<{ ok: boolean; t
     if (!text || text.trim().length < 20 || /<html|<body|accounts\.google\.com/i.test(text.slice(0, 300))) {
       return {
         ok: false,
-        reason: 'Tidak dapat membaca isi teks Google Docs (pastikan akses diset ke Siapa saja yang memiliki link)',
+        reason: 'Isi Google Docs tidak bisa dibaca (periksa pengaturan berbagi dokumen)',
       };
     }
 
@@ -55,9 +97,33 @@ export async function POST(request: Request) {
     }
 
     const body = await request.json();
+    const dryRun: boolean = Boolean(body?.dryRun);
+    const stagedArticles: Partial<Article>[] | null = Array.isArray(body?.articles) ? body.articles : null;
     const rows: ImportedArticleRow[] = Array.isArray(body?.rows) ? body.rows : [];
     const defaultStatus: 'published' | 'draft' = body?.status === 'published' ? 'published' : 'draft';
     const fetchGoogleDocs: boolean = body?.fetchGoogleDocs !== false;
+
+    const existingArticles = getArticles('all');
+
+    // Mode A: Commit pre-staged articles ("Simpan Semua Perubahan")
+    if (!dryRun && stagedArticles && stagedArticles.length > 0) {
+      savePreImportBackup(stagedArticles.length);
+      const savedList: Article[] = [];
+      for (const art of stagedArticles) {
+        const saved = saveArticle({
+          ...art,
+          status: body?.status === 'published' || body?.status === 'draft' ? body.status : art.status || 'draft',
+        });
+        savedList.push(saved);
+      }
+      return NextResponse.json({
+        success: true,
+        importedCount: savedList.length,
+        canUndo: true,
+        articles: savedList,
+        message: `${savedList.length} artikel berhasil disimpan.`,
+      });
+    }
 
     if (rows.length === 0) {
       return NextResponse.json(
@@ -66,13 +132,18 @@ export async function POST(request: Request) {
       );
     }
 
-    const existingArticles = getArticles('all');
+    if (!dryRun) {
+      savePreImportBackup(rows.length);
+    }
+
     const results: Array<{
       no: string;
       title: string;
       slug: string;
       status: 'imported' | 'updated' | 'error';
+      docOk: boolean;
       docStatus: string;
+      blockCount: number;
       article?: Article;
       error?: string;
     }> = [];
@@ -86,7 +157,9 @@ export async function POST(request: Request) {
           title: '(Tanpa Judul)',
           slug: '',
           status: 'error',
+          docOk: false,
           docStatus: 'Dilewati karena judul kosong',
+          blockCount: 0,
           error: 'Judul artikel kosong',
         });
         continue;
@@ -109,6 +182,7 @@ export async function POST(request: Request) {
       let blocks: GutenbergBlock[] = [];
       let excerpt = '';
       let readTime = '3 Menit Baca';
+      let docOk = false;
       let docStatus = 'Kerangka artikel dibuat';
 
       const docId = extractGoogleDocId(row.artikelUrl);
@@ -122,6 +196,7 @@ export async function POST(request: Request) {
         blocks = parsed.blocks;
         excerpt = parsed.excerpt;
         readTime = parsed.readTime;
+        docOk = true;
         docStatus = 'Isi diambil dari kolom naskah';
       } else if (fetchGoogleDocs && docId) {
         const docRes = await fetchPublicGoogleDocText(docId);
@@ -134,7 +209,8 @@ export async function POST(request: Request) {
           blocks = parsed.blocks;
           excerpt = parsed.excerpt;
           readTime = parsed.readTime;
-          docStatus = 'Isi diambil otomatis dari Google Docs';
+          docOk = true;
+          docStatus = `Isi Google Docs terambil (${blocks.length} blok)`;
         } else {
           const fallbackBody = [
             `Pendahuluan`,
@@ -149,7 +225,8 @@ export async function POST(request: Request) {
           excerpt = row.jasaDitawarkan
             ? `Panduan ${bidang}: ${row.jasaDitawarkan.slice(0, 150)}`
             : parsed.excerpt;
-          docStatus = docRes.reason || 'Google Docs belum publik (kerangka dibuat)';
+          docOk = false;
+          docStatus = docRes.reason || 'Google Docs tidak terbaca (kerangka dibuat)';
         }
       } else {
         const fallbackBody = [
@@ -165,15 +242,18 @@ export async function POST(request: Request) {
         excerpt = row.jasaDitawarkan
           ? `Panduan ${bidang}: ${row.jasaDitawarkan.slice(0, 150)}`
           : parsed.excerpt;
+        docStatus = row.artikelUrl
+          ? 'Link bukan format Google Docs (kerangka dibuat)'
+          : 'Tanpa link Google Docs (kerangka dibuat)';
       }
 
       const existing = existingArticles.find((a) => a.slug === slug);
       const today = new Date().toISOString().split('T')[0];
-
       const customCover = parseImageCell(row.gambar);
+      const nowIso = new Date().toISOString();
 
-      const saved = saveArticle({
-        ...(existing ? { id: existing.id } : {}),
+      const preparedArticle: Article = {
+        id: existing ? existing.id : `art-${Date.now()}-${idx}`,
         slug,
         title,
         excerpt,
@@ -190,15 +270,21 @@ export async function POST(request: Request) {
         metaDescription: excerpt,
         focusKeyword: tags[0] || bidang,
         blocks,
-      });
+        createdAt: existing?.createdAt || nowIso,
+        updatedAt: nowIso,
+      };
+
+      const finalArticle = dryRun ? preparedArticle : saveArticle(preparedArticle);
 
       results.push({
         no: row.no || String(idx + 1),
-        title: saved.title,
-        slug: saved.slug,
+        title: finalArticle.title,
+        slug: finalArticle.slug,
         status: existing ? 'updated' : 'imported',
+        docOk,
         docStatus,
-        article: saved,
+        blockCount: finalArticle.blocks.length,
+        article: finalArticle,
       });
     }
 
@@ -206,9 +292,13 @@ export async function POST(request: Request) {
 
     return NextResponse.json({
       success: true,
+      dryRun,
+      canUndo: !dryRun,
       importedCount: successCount,
       results,
-      message: `${successCount} artikel berhasil diproses.`,
+      message: dryRun
+        ? `${successCount} artikel berhasil diproses untuk pratinjau. Klik "Simpan Semua Perubahan" untuk menyimpan.`
+        : `${successCount} artikel berhasil disimpan.`,
     });
   } catch (error: any) {
     console.error('Import articles error:', error);

@@ -12,9 +12,24 @@ export interface ImportedArticleRow {
   artikelBody?: string;
 }
 
+export function unwrapGoogleUrl(rawUrl: string): string {
+  const url = (rawUrl || '').trim();
+  if (!url) return '';
+  try {
+    if (url.includes('google.com/url')) {
+      const parsed = new URL(url);
+      const q = parsed.searchParams.get('q') || parsed.searchParams.get('url');
+      if (q && q.startsWith('http')) return q.trim();
+    }
+  } catch {
+    // ignore invalid URL
+  }
+  return url;
+}
+
 export function cleanArticleTitle(raw: string): string {
   if (!raw) return '';
-  let t = raw.trim();
+  let t = raw.replace(/\s+/g, ' ').trim();
   // Extract from Markdown link [Title](url) if passed raw
   const mdMatch = t.match(/^\[([^\]]+)\]\((https?:\/\/[^\)]+)\)$/);
   if (mdMatch) {
@@ -26,21 +41,21 @@ export function cleanArticleTitle(raw: string): string {
 }
 
 export function parseArtikelCell(rawCell: string): { title: string; url?: string } {
-  const cell = (rawCell || '').trim();
+  const cell = (rawCell || '').replace(/\s+/g, ' ').trim();
   if (!cell) return { title: '' };
 
-  const mdMatch = cell.match(/^\[([^\]]+)\]\((https?:\/\/[^\)]+)\)/);
+  const mdMatch = cell.match(/^\[([\s\S]+?)\]\((https?:\/\/[^\)]+)\)/);
   if (mdMatch) {
     return {
       title: cleanArticleTitle(mdMatch[1]),
-      url: mdMatch[2].trim(),
+      url: unwrapGoogleUrl(mdMatch[2]),
     };
   }
 
   const urlMatch = cell.match(/(https?:\/\/\S+)/);
   if (urlMatch) {
-    const url = urlMatch[1].trim();
-    const rest = cell.replace(url, '').replace(/[\[\]\(\)]/g, '').trim();
+    const url = unwrapGoogleUrl(urlMatch[1]);
+    const rest = cell.replace(urlMatch[1], '').replace(/[\[\]\(\)]/g, '').trim();
     return {
       title: cleanArticleTitle(rest) || 'Artikel Konsultasi SELECO',
       url,
@@ -135,7 +150,7 @@ export function parseHtmlTableToTsv(html: string): string | null {
         const img = td.querySelector('img[src]');
         const text = (td.textContent || '').replace(/\s+/g, ' ').trim();
         if (anchor) {
-          const href = anchor.getAttribute('href') || '';
+          const href = unwrapGoogleUrl(anchor.getAttribute('href') || '');
           if (href.startsWith('http')) {
             return text ? `[${text}](${href})` : href;
           }
