@@ -1,5 +1,196 @@
 [
   {
+    "id": "art-hgb-1",
+    "slug": "benarkah-saat-hgb-habis-tanah-langsung-jadi-milik-negara",
+    "title": "Benarkah Saat HGB Habis, Tanah Langsung Jadi Milik Negara?",
+    "excerpt": "Penjelasan lengkap mengenai status tanah Hak Guna Bangunan (HGB) saat masa berlakunya berakhir, syarat perpanjangan di BPN, serta dampaknya bagi apartemen dan properti bisnis.",
+    "coverImage": "https://images.unsplash.com/photo-1453945619913-79ec89a82c51?auto=format&fit=crop&w=1200&q=80",
+    "category": "Pertanahan",
+    "tags": [
+      "Pertanahan",
+      "HGB",
+      "Perpanjangan HGB",
+      "Legal Due Diligence Tanah",
+      "BPN",
+      "Properti"
+    ],
+    "author": "Seleco Project",
+    "authorRole": "Konsultan Pertanahan",
+    "publishedAt": "2026-12-16",
+    "readTime": "4 Menit Baca",
+    "metaTitle": "Benarkah Saat HGB Habis, Tanah Langsung Jadi Milik Negara? | SELECO",
+    "metaDescription": "Pelajari status hukum tanah Hak Guna Bangunan (HGB) saat masa berlaku habis, prosedur perpanjangan atau pembaruan hak di BPN, serta perlindungan aset properti dan apartemen.",
+    "focusKeyword": "HGB habis",
+    "status": "published",
+    "featured": true,
+    "createdAt": "2026-12-16T06:40:00.000Z",
+    "updatedAt": "2026-12-16T06:40:00.000Z",
+    "blocks": [
+      {
+        "id": "hgb-1",
+        "type": "heading",
+        "content": {
+          "level": 2,
+          "text": "Apa yang Dimaksud dengan Hak Guna Bangunan (HGB)?",
+          "align": "left"
+        }
+      },
+      {
+        "id": "hgb-2",
+        "type": "paragraph",
+        "content": {
+          "text": "Hak Guna Bangunan (HGB) merupakan hak yang diberikan kepada seseorang atau badan hukum untuk mendirikan serta memiliki bangunan di atas tanah yang bukan miliknya dalam jangka waktu tertentu. Umumnya, HGB berlaku selama 30 tahun dan dapat diperpanjang hingga 20 tahun, bahkan diperbarui kembali setelah masa tersebut berakhir.",
+          "align": "justify"
+        }
+      },
+      {
+        "id": "hgb-3",
+        "type": "paragraph",
+        "content": {
+          "text": "Tanah yang digunakan untuk HGB dapat berasal dari tanah negara, tanah milik badan hukum, maupun tanah milik perseorangan yang berstatus Hak Milik (HM). Status ini banyak digunakan untuk pembangunan perumahan, apartemen, gedung perkantoran, hingga kawasan bisnis.",
+          "align": "justify"
+        }
+      },
+      {
+        "id": "hgb-4",
+        "type": "heading",
+        "content": {
+          "level": 2,
+          "text": "Apakah Tanah HGB Otomatis Menjadi Milik Negara Saat Masa Berlakunya Habis?",
+          "align": "left"
+        }
+      },
+      {
+        "id": "hgb-5",
+        "type": "paragraph",
+        "content": {
+          "text": "Berakhirnya masa HGB tidak otomatis membuat tanah langsung menjadi milik negara. Status tanah setelah HGB habis bergantung pada kepemilikan tanah dan apakah pemegang hak mengajukan perpanjangan atau tidak.",
+          "align": "justify"
+        }
+      },
+      {
+        "id": "hgb-6",
+        "type": "list",
+        "content": {
+          "listType": "bullet",
+          "items": [
+            "Jika HGB berdiri di atas tanah negara, maka setelah masa berlaku habis tanah akan kembali menjadi tanah negara. Namun, pemegang HGB tetap memiliki kesempatan untuk mengajukan perpanjangan atau pembaruan hak melalui Badan Pertanahan Nasional (BPN). Selama pengajuan dilakukan sebelum masa berlaku habis, hak tersebut umumnya masih dapat dipertahankan.",
+            "Jika HGB berada di atas tanah milik pribadi atau badan hukum lain, maka ketika masa HGB berakhir, hak atas bangunan juga ikut berakhir dan tanah kembali kepada pemilik awal sesuai perjanjian yang berlaku."
+          ]
+        }
+      },
+      {
+        "id": "hgb-7",
+        "type": "paragraph",
+        "content": {
+          "text": "Karena itu, pemegang HGB tetap dapat memanfaatkan tanah dan bangunan selama kewajiban administrasi serta perpanjangan hak dilakukan sesuai aturan.",
+          "align": "justify"
+        }
+      },
+      {
+        "id": "hgb-8",
+        "type": "heading",
+        "content": {
+          "level": 2,
+          "text": "Cara Memperpanjang atau Memperbarui HGB",
+          "align": "left"
+        }
+      },
+      {
+        "id": "hgb-9",
+        "type": "paragraph",
+        "content": {
+          "text": "Permohonan perpanjangan HGB sebaiknya diajukan paling lambat dua tahun sebelum masa berlakunya habis. Prosesnya mencakup pemeriksaan administrasi, pembayaran biaya perpanjangan, serta pembaruan data di kantor pertanahan.",
+          "align": "justify"
+        }
+      },
+      {
+        "id": "hgb-10",
+        "type": "paragraph",
+        "content": {
+          "text": "Apabila permohonan disetujui, hak atas tanah akan diperpanjang tanpa memengaruhi kepemilikan bangunan yang berdiri di atasnya. Sebaliknya, jika HGB dibiarkan habis tanpa diperpanjang, status bangunan akan mengikuti status tanahnya, yaitu bisa kembali kepada negara atau pemilik tanah.",
+          "align": "justify"
+        }
+      },
+      {
+        "id": "hgb-11",
+        "type": "heading",
+        "content": {
+          "level": 2,
+          "text": "Bagaimana Status Apartemen dengan HGB?",
+          "align": "left"
+        }
+      },
+      {
+        "id": "hgb-12",
+        "type": "paragraph",
+        "content": {
+          "text": "Pada apartemen atau hunian vertikal yang menggunakan status HGB, masa berlaku tanah bersama juga mengikuti jangka waktu HGB tersebut.",
+          "align": "justify"
+        }
+      },
+      {
+        "id": "hgb-13",
+        "type": "paragraph",
+        "content": {
+          "text": "Artinya, jika masa HGB habis, seluruh pemilik unit apartemen dapat terdampak. Oleh sebab itu, pengembang biasanya mengurus proses perpanjangan HGB lebih awal agar tidak menimbulkan masalah hukum di kemudian hari.",
+          "align": "justify"
+        }
+      },
+      {
+        "id": "hgb-14",
+        "type": "paragraph",
+        "content": {
+          "text": "Dengan demikian, anggapan bahwa tanah HGB otomatis menjadi milik negara setelah masa berlakunya habis tidak sepenuhnya tepat. Penentuan status tanah sangat bergantung pada kepemilikan awal tanah dan ketepatan pemegang HGB dalam mengurus perpanjangan haknya. Selama seluruh prosedur administrasi dipenuhi sesuai ketentuan, hak penggunaan tanah dan bangunan tetap dapat dipertahankan secara legal.",
+          "align": "justify"
+        }
+      },
+      {
+        "id": "hgb-15",
+        "type": "callout",
+        "content": {
+          "calloutType": "info",
+          "title": "Relevan Bagi",
+          "text": "Developer properti, perusahaan pemegang HGB, investor properti, pemilik ruko, pusat perbelanjaan, industri, serta masyarakat pemegang HGB."
+        }
+      },
+      {
+        "id": "hgb-16",
+        "type": "heading",
+        "content": {
+          "level": 3,
+          "text": "Layanan Pendampingan Pertanahan SELECO Project",
+          "align": "left"
+        }
+      },
+      {
+        "id": "hgb-17",
+        "type": "list",
+        "content": {
+          "listType": "bullet",
+          "items": [
+            "Konsultasi status tanah HGB",
+            "Pemeriksaan masa berlaku HGB",
+            "Pendampingan perpanjangan atau pembaruan HGB",
+            "Legal due diligence tanah",
+            "Pendampingan pengurusan hak atas tanah",
+            "Penyelesaian sengketa pertanahan"
+          ]
+        }
+      },
+      {
+        "id": "hgb-18",
+        "type": "cta",
+        "content": {
+          "ctaTitle": "Memiliki Pertanyaan atau Kendala Terkait HGB dan Pertanahan?",
+          "ctaDescription": "Jangan menunggu hingga masa berlaku hak berakhir. Konsultasikan status HGB, perpanjangan hak tanah, legalitas properti, atau status apartemen Anda bersama tim SELECO Project.",
+          "ctaButtonText": "Jadwalkan Konsultasi",
+          "ctaButtonUrl": "/kontak"
+        }
+      }
+    ]
+  },
+  {
     "id": "art-1",
     "slug": "panduan-lengkap-migrasi-izin-usaha-oss-rba-2026",
     "title": "Panduan Migrasi Perizinan Usaha ke OSS RBA 2026",

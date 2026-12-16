@@ -34,6 +34,13 @@ import {
 import { Icons } from '@/components/icons';
 import { Article } from '@/types/article';
 import GutenbergEditor from './GutenbergEditor';
+import {
+  ImportedArticleRow,
+  parseHtmlTableToTsv,
+  parseSpreadsheetRows,
+} from '@/lib/articleImportParser';
+import { compressImageToDataUrl } from '@/lib/imageUtils';
+import { FileSpreadsheet, Upload, X, CheckCircle2, AlertCircle, Link2, Download } from 'lucide-react';
 
 export default function ArticleDashboard() {
   const [articles, setArticles] = useState<Article[]>([]);
@@ -48,6 +55,27 @@ export default function ArticleDashboard() {
   const [currentArticle, setCurrentArticle] = useState<Article | null>(null);
   const [isSaving, setIsSaving] = useState<boolean>(false);
   const [toastMessage, setToastMessage] = useState<{ text: string; type: 'success' | 'error' } | null>(null);
+
+  // Import modal state
+  const [showImportModal, setShowImportModal] = useState<boolean>(false);
+  const [importTab, setImportTab] = useState<'bulk' | 'single'>('bulk');
+  const [rawImportText, setRawImportText] = useState<string>('');
+  const [parsedRows, setParsedRows] = useState<ImportedArticleRow[]>([]);
+  const [importStatus, setImportStatus] = useState<'published' | 'draft'>('published');
+  const [fetchGoogleDocs, setFetchGoogleDocs] = useState<boolean>(true);
+  const [isImporting, setIsImporting] = useState<boolean>(false);
+  const [importResults, setImportResults] = useState<any[] | null>(null);
+  const [singleForm, setSingleForm] = useState<ImportedArticleRow>({
+    no: '1',
+    targetPemasaran: '',
+    bidang: 'Pertanahan',
+    berwenang: 'Seleco Project',
+    jasaDitawarkan: '',
+    artikelTitle: '',
+    artikelUrl: '',
+    gambar: '',
+    artikelBody: '',
+  });
 
   const fetchArticles = async () => {
     setLoading(true);
@@ -138,6 +166,100 @@ export default function ArticleDashboard() {
     await handleSaveArticle(updated);
   };
 
+  const handleRawImportChange = (val: string) => {
+    setRawImportText(val);
+    setImportResults(null);
+    setParsedRows(parseSpreadsheetRows(val));
+  };
+
+  const handlePasteSpreadsheet = (e: React.ClipboardEvent<HTMLTextAreaElement>) => {
+    const html = e.clipboardData?.getData('text/html');
+    if (html) {
+      const tsv = parseHtmlTableToTsv(html);
+      if (tsv) {
+        e.preventDefault();
+        handleRawImportChange(tsv);
+      }
+    }
+  };
+
+  const handleUploadCsv = (e: React.ChangeEvent<HTMLInputElement>) => {
+    const file = e.target.files?.[0];
+    if (!file) return;
+    const reader = new FileReader();
+    reader.onload = () => {
+      const content = String(reader.result || '');
+      handleRawImportChange(content);
+    };
+    reader.readAsText(file, 'utf-8');
+    e.target.value = '';
+  };
+
+  const handleDownloadTemplateCsv = () => {
+    const header = 'NO,TARGET PEMASARAN,BIDANG,BERWENANG,JASA YANG DITAWARKAN,ARTIKEL,GAMBAR';
+    const sample =
+      '1,"Developer properti, perusahaan pemegang HGB, investor properti","Pertanahan","Seleco Project","Konsultasi status tanah HGB, perpanjangan HGB, legal due diligence tanah","[1. BENARKAH SAAT HGB HABIS, TANAH LANGSUNG JADI MILIK NEGARA?](https://docs.google.com/document/d/1FoFTFe8cElu_W9iewW32y1s9W2pKrEwPCTdS29DD5rg/edit)","https://images.unsplash.com/photo-1453945619913-79ec89a82c51?auto=format&fit=crop&w=1200&q=80"';
+    const blob = new Blob([`${header}\n${sample}\n`], { type: 'text/csv;charset=utf-8;' });
+    const url = URL.createObjectURL(blob);
+    const a = document.createElement('a');
+    a.href = url;
+    a.download = 'template-import-artikel-seleco.csv';
+    a.click();
+    URL.revokeObjectURL(url);
+  };
+
+  const handleUploadSingleCover = async (e: React.ChangeEvent<HTMLInputElement>) => {
+    const file = e.target.files?.[0];
+    if (!file) return;
+    try {
+      const dataUrl = await compressImageToDataUrl(file, 1400, 1400, 0.84);
+      setSingleForm((prev) => ({ ...prev, gambar: dataUrl }));
+    } catch {
+      triggerToast('Gagal memproses file gambar.', 'error');
+    }
+    e.target.value = '';
+  };
+
+  const handleRunImport = async () => {
+    const rowsToImport =
+      importTab === 'bulk'
+        ? parsedRows
+        : singleForm.artikelTitle.trim()
+        ? [singleForm]
+        : [];
+
+    if (rowsToImport.length === 0) {
+      triggerToast('Isi atau tempel minimal 1 baris artikel terlebih dahulu.', 'error');
+      return;
+    }
+
+    setIsImporting(true);
+    setImportResults(null);
+    try {
+      const res = await fetch('/api/admin/articles/import', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({
+          rows: rowsToImport,
+          status: importStatus,
+          fetchGoogleDocs,
+        }),
+      });
+      const data = await res.json();
+      if (res.ok && data.success) {
+        setImportResults(data.results || []);
+        triggerToast(`${data.importedCount} artikel berhasil di-import!`);
+        fetchArticles();
+      } else {
+        triggerToast(data.error || 'Gagal mengimport artikel', 'error');
+      }
+    } catch (err) {
+      triggerToast('Terjadi kesalahan jaringan saat import.', 'error');
+    } finally {
+      setIsImporting(false);
+    }
+  };
+
   // If in Gutenberg editor mode
   if (isEditing) {
     return (
@@ -190,12 +312,25 @@ export default function ArticleDashboard() {
       {/* Header Heading with New Article Action */}
       <Heading
         title="Dashboard Artikel &amp; Publikasi"
-        description="Kelola artikel regulasi, berita perizinan, perpajakan, imigrasi, pertanahan dan SDM dengan editor Gutenberg."
+        description="Kelola artikel regulasi, berita perizinan, perpajakan, imigrasi, pertanahan dan SDM dengan editor Gutenberg atau import tabel."
         action={
-          <Button onClick={handleCreateNew} size="sm">
-            <Icons.add className="size-4 mr-1.5" />
-            <span>Tulis Artikel Baru</span>
-          </Button>
+          <div className="flex flex-wrap items-center gap-2">
+            <Button
+              variant="outline"
+              size="sm"
+              onClick={() => {
+                setImportResults(null);
+                setShowImportModal(true);
+              }}
+            >
+              <FileSpreadsheet className="size-4 mr-1.5 text-[#dfa82e]" />
+              <span>Import Tabel / Excel</span>
+            </Button>
+            <Button onClick={handleCreateNew} size="sm">
+              <Icons.add className="size-4 mr-1.5" />
+              <span>Tulis Artikel Baru</span>
+            </Button>
+          </div>
         }
       />
 
@@ -627,6 +762,305 @@ export default function ArticleDashboard() {
               </CardFooter>
             </Card>
           ))}
+        </div>
+      )}
+
+      {/* IMPORT MODAL (FORMAT: NO | TARGET PEMASARAN | BIDANG | BERWENANG | JASA YANG DITAWARKAN | ARTIKEL) */}
+      {showImportModal && (
+        <div className="fixed inset-0 z-50 bg-black/80 flex items-center justify-center p-4">
+          <div className="bg-card border border-border rounded-2xl w-full max-w-4xl max-h-[90vh] flex flex-col shadow-2xl overflow-hidden">
+            {/* Modal Header */}
+            <div className="p-5 border-b border-border flex items-center justify-between gap-4">
+              <div>
+                <h3 className="text-base font-bold text-foreground flex items-center gap-2">
+                  <FileSpreadsheet className="w-5 h-5 text-[#dfa82e]" />
+                  Import Artikel (Format Tabel &amp; Google Docs)
+                </h3>
+                <p className="text-xs text-muted-foreground mt-0.5">
+                  Mendukung kolom: <span className="font-mono text-foreground">NO | TARGET PEMASARAN | BIDANG | BERWENANG | JASA YANG DITAWARKAN | ARTIKEL | GAMBAR</span>
+                </p>
+              </div>
+              <button
+                type="button"
+                onClick={() => setShowImportModal(false)}
+                className="p-1.5 rounded-lg text-muted-foreground hover:text-foreground hover:bg-muted cursor-pointer"
+              >
+                <X className="w-5 h-5" />
+              </button>
+            </div>
+
+            {/* Tabs */}
+            <div className="flex border-b border-border bg-muted/30 px-5 gap-4 text-xs">
+              <button
+                type="button"
+                onClick={() => {
+                  setImportTab('bulk');
+                  setImportResults(null);
+                }}
+                className={`py-3 font-bold border-b-2 transition-colors cursor-pointer ${
+                  importTab === 'bulk'
+                    ? 'border-[#dfa82e] text-[#dfa82e]'
+                    : 'border-transparent text-muted-foreground hover:text-foreground'
+                }`}
+              >
+                Copy-Paste Tabel / Upload CSV (Banyak Baris)
+              </button>
+              <button
+                type="button"
+                onClick={() => {
+                  setImportTab('single');
+                  setImportResults(null);
+                }}
+                className={`py-3 font-bold border-b-2 transition-colors cursor-pointer ${
+                  importTab === 'single'
+                    ? 'border-[#dfa82e] text-[#dfa82e]'
+                    : 'border-transparent text-muted-foreground hover:text-foreground'
+                }`}
+              >
+                Input Cepat 1 Artikel
+              </button>
+            </div>
+
+            {/* Body */}
+            <div className="p-5 overflow-y-auto space-y-4 flex-1 text-xs">
+              {importTab === 'bulk' ? (
+                <>
+                  <div className="flex flex-wrap items-center justify-between gap-2 bg-muted/40 border border-border rounded-xl p-3">
+                    <div className="space-y-0.5">
+                      <p className="font-semibold text-foreground">
+                        Cara paling mudah: Blok baris di Google Sheets / Excel lalu Ctrl+C dan Ctrl+V di kotak bawah.
+                      </p>
+                      <p className="text-muted-foreground">
+                        Link Google Docs di kolom ARTIKEL otomatis terbaca beserta teksnya (selama akses doc diset publik).
+                      </p>
+                    </div>
+                    <div className="flex items-center gap-2 shrink-0">
+                      <Button type="button" variant="outline" size="sm" onClick={handleDownloadTemplateCsv}>
+                        <Download className="w-3.5 h-3.5 mr-1.5" />
+                        Template CSV
+                      </Button>
+                      <label className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-md bg-secondary hover:bg-secondary/80 text-secondary-foreground font-semibold cursor-pointer">
+                        <Upload className="w-3.5 h-3.5" />
+                        <span>Upload CSV/TSV</span>
+                        <input type="file" accept=".csv,.tsv,.txt" onChange={handleUploadCsv} className="hidden" />
+                      </label>
+                    </div>
+                  </div>
+
+                  <textarea
+                    rows={6}
+                    value={rawImportText}
+                    onChange={(e) => handleRawImportChange(e.target.value)}
+                    onPaste={handlePasteSpreadsheet}
+                    placeholder="Tempel (Ctrl+V) baris dari Google Sheets / Excel di sini..."
+                    className="w-full rounded-xl border border-input bg-background p-3 text-xs font-mono text-foreground focus:outline-none focus:ring-1 focus:ring-[#dfa82e]"
+                  />
+
+                  {parsedRows.length > 0 && (
+                    <div className="space-y-2">
+                      <p className="font-bold text-foreground">
+                        Preview Terdeteksi ({parsedRows.length} Artikel):
+                      </p>
+                      <div className="border border-border rounded-xl overflow-x-auto max-h-52">
+                        <table className="w-full text-left text-xs">
+                          <thead className="bg-muted/60 text-muted-foreground">
+                            <tr>
+                              <th className="p-2.5">No</th>
+                              <th className="p-2.5">Judul Artikel</th>
+                              <th className="p-2.5">Bidang</th>
+                              <th className="p-2.5">Berwenang</th>
+                              <th className="p-2.5">Google Docs</th>
+                              <th className="p-2.5">Gambar</th>
+                            </tr>
+                          </thead>
+                          <tbody className="divide-y divide-border">
+                            {parsedRows.map((row, idx) => (
+                              <tr key={idx}>
+                                <td className="p-2.5 font-mono text-muted-foreground">{row.no || idx + 1}</td>
+                                <td className="p-2.5 font-semibold text-foreground">{row.artikelTitle}</td>
+                                <td className="p-2.5">
+                                  <Badge variant="outline" className="text-[#dfa82e] border-[#dfa82e]/30">
+                                    {row.bidang}
+                                  </Badge>
+                                </td>
+                                <td className="p-2.5 text-muted-foreground">{row.berwenang}</td>
+                                <td className="p-2.5">
+                                  {row.artikelUrl ? (
+                                    <span className="inline-flex items-center gap-1 text-emerald-400 font-semibold">
+                                      <Link2 className="w-3 h-3" /> Terhubung
+                                    </span>
+                                  ) : (
+                                    <span className="text-muted-foreground">Kerangka</span>
+                                  )}
+                                </td>
+                                <td className="p-2.5">
+                                  {row.gambar ? (
+                                    <div className="flex items-center gap-1.5">
+                                      <img src={row.gambar} alt="" className="w-8 h-6 rounded object-cover border border-border" />
+                                      <span className="text-emerald-400 font-semibold">Custom</span>
+                                    </div>
+                                  ) : (
+                                    <span className="text-muted-foreground">Otomatis</span>
+                                  )}
+                                </td>
+                              </tr>
+                            ))}
+                          </tbody>
+                        </table>
+                      </div>
+                    </div>
+                  )}
+                </>
+              ) : (
+                <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                  <div>
+                    <label className="font-bold text-foreground block mb-1">Bidang (Kategori) *</label>
+                    <Input
+                      value={singleForm.bidang}
+                      onChange={(e) => setSingleForm({ ...singleForm, bidang: e.target.value })}
+                      placeholder="Contoh: Pertanahan"
+                    />
+                  </div>
+                  <div>
+                    <label className="font-bold text-foreground block mb-1">Berwenang (Penulis)</label>
+                    <Input
+                      value={singleForm.berwenang}
+                      onChange={(e) => setSingleForm({ ...singleForm, berwenang: e.target.value })}
+                      placeholder="Seleco Project"
+                    />
+                  </div>
+                  <div className="sm:col-span-2">
+                    <label className="font-bold text-foreground block mb-1">Judul Artikel *</label>
+                    <Input
+                      value={singleForm.artikelTitle}
+                      onChange={(e) => setSingleForm({ ...singleForm, artikelTitle: e.target.value })}
+                      placeholder="Contoh: BENARKAH SAAT HGB HABIS, TANAH LANGSUNG JADI MILIK NEGARA?"
+                    />
+                  </div>
+                  <div className="sm:col-span-2">
+                    <label className="font-bold text-foreground block mb-1">Link Google Docs (Opsional)</label>
+                    <Input
+                      value={singleForm.artikelUrl || ''}
+                      onChange={(e) => setSingleForm({ ...singleForm, artikelUrl: e.target.value })}
+                      placeholder="https://docs.google.com/document/d/..."
+                    />
+                  </div>
+                  <div className="sm:col-span-2">
+                    <label className="font-bold text-foreground block mb-1">Target Pemasaran</label>
+                    <Input
+                      value={singleForm.targetPemasaran}
+                      onChange={(e) => setSingleForm({ ...singleForm, targetPemasaran: e.target.value })}
+                      placeholder="Developer properti, perusahaan pemegang HGB, investor..."
+                    />
+                  </div>
+                  <div className="sm:col-span-2">
+                    <label className="font-bold text-foreground block mb-1">Jasa yang Ditawarkan (pisahkan dengan koma)</label>
+                    <textarea
+                      rows={2}
+                      value={singleForm.jasaDitawarkan}
+                      onChange={(e) => setSingleForm({ ...singleForm, jasaDitawarkan: e.target.value })}
+                      placeholder="Konsultasi status tanah HGB, perpanjangan HGB, legal due diligence tanah..."
+                      className="w-full rounded-lg border border-input bg-background p-2.5 text-xs text-foreground"
+                    />
+                  </div>
+                  <div className="sm:col-span-2">
+                    <label className="font-bold text-foreground block mb-1">Gambar Cover (URL atau Upload Foto)</label>
+                    <div className="flex flex-col sm:flex-row gap-2">
+                      <Input
+                        value={singleForm.gambar?.startsWith('data:') ? '' : singleForm.gambar || ''}
+                        onChange={(e) => setSingleForm({ ...singleForm, gambar: e.target.value })}
+                        placeholder={
+                          singleForm.gambar?.startsWith('data:')
+                            ? '(Menggunakan foto hasil upload)'
+                            : 'https://... atau link Google Drive (kosongkan untuk otomatis)'
+                        }
+                        className="flex-1"
+                      />
+                      <label className="inline-flex items-center justify-center gap-1.5 px-3 py-2 rounded-md bg-secondary hover:bg-secondary/80 text-secondary-foreground font-semibold cursor-pointer shrink-0">
+                        <Upload className="w-3.5 h-3.5" />
+                        <span>Upload Foto</span>
+                        <input type="file" accept="image/*" onChange={handleUploadSingleCover} className="hidden" />
+                      </label>
+                    </div>
+                  </div>
+                  <div className="sm:col-span-2">
+                    <label className="font-bold text-foreground block mb-1">
+                      Isi Naskah Langsung (opsional jika link Google Docs kosong/privat)
+                    </label>
+                    <textarea
+                      rows={4}
+                      value={singleForm.artikelBody || ''}
+                      onChange={(e) => setSingleForm({ ...singleForm, artikelBody: e.target.value })}
+                      placeholder="Tempel isi teks artikel di sini jika tidak mengambil dari Google Docs..."
+                      className="w-full rounded-lg border border-input bg-background p-2.5 text-xs text-foreground"
+                    />
+                  </div>
+                </div>
+              )}
+
+              {/* Opsi Import */}
+              <div className="flex flex-wrap items-center justify-between gap-3 pt-2 border-t border-border">
+                <label className="inline-flex items-center gap-2 cursor-pointer text-foreground font-medium">
+                  <input
+                    type="checkbox"
+                    checked={fetchGoogleDocs}
+                    onChange={(e) => setFetchGoogleDocs(e.target.checked)}
+                    className="accent-[#dfa82e]"
+                  />
+                  <span>Ambil isi artikel otomatis dari link Google Docs</span>
+                </label>
+
+                <div className="flex items-center gap-2">
+                  <span className="text-muted-foreground font-semibold">Status setelah import:</span>
+                  <select
+                    value={importStatus}
+                    onChange={(e) => setImportStatus(e.target.value as 'published' | 'draft')}
+                    className="h-8 rounded-lg border border-input bg-background px-2.5 text-xs text-foreground"
+                  >
+                    <option value="published">Langsung Terbit (Online)</option>
+                    <option value="draft">Simpan sebagai Draft</option>
+                  </select>
+                </div>
+              </div>
+
+              {/* Laporan Hasil Import */}
+              {importResults && (
+                <div className="rounded-xl border border-emerald-500/30 bg-emerald-950/20 p-3 space-y-1.5">
+                  <div className="font-bold text-emerald-300 flex items-center gap-1.5">
+                    <CheckCircle2 className="w-4 h-4" />
+                    <span>Hasil Import:</span>
+                  </div>
+                  {importResults.map((r, i) => (
+                    <div key={i} className="flex items-center justify-between gap-2 text-xs py-1 border-b border-white/5 last:border-0">
+                      <span className="text-foreground font-medium truncate">{r.title}</span>
+                      <span className={r.status === 'error' ? 'text-rose-400' : 'text-emerald-300 shrink-0'}>
+                        {r.docStatus}
+                      </span>
+                    </div>
+                  ))}
+                </div>
+              )}
+            </div>
+
+            {/* Footer */}
+            <div className="p-4 border-t border-border flex items-center justify-end gap-2 bg-muted/20">
+              <Button type="button" variant="outline" size="sm" onClick={() => setShowImportModal(false)}>
+                Tutup
+              </Button>
+              <Button type="button" size="sm" onClick={handleRunImport} disabled={isImporting}>
+                {isImporting ? (
+                  <>
+                    <Icons.spinner className="size-3.5 animate-spin mr-1.5" />
+                    <span>Mengimport...</span>
+                  </>
+                ) : (
+                  <span>
+                    Import {importTab === 'bulk' ? `${parsedRows.length || 0} ` : ''}Artikel Sekarang
+                  </span>
+                )}
+              </Button>
+            </div>
+          </div>
         </div>
       )}
     </PageContainer>
