@@ -55,7 +55,7 @@ export default function HomeDynamicSections() {
     const titleStyle: React.CSSProperties = {
       fontSize: custom.fontSize || undefined,
       fontWeight: custom.fontWeight || undefined,
-      fontFamily: custom.fontFamily === 'serif' ? 'Cinzel, serif' : undefined,
+      fontFamily: "var(--font-nunito-sans), 'Nunito Sans', 'Helvetica Neue', sans-serif",
       lineHeight: custom.lineHeight || undefined,
     };
 

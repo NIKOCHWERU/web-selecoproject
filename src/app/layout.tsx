@@ -1,23 +1,17 @@
 import type { Metadata } from 'next';
-import { Inter, Playfair_Display } from 'next/font/google';
+import { Nunito_Sans } from 'next/font/google';
 import './globals.css';
 import React from 'react';
 import { ContentProvider } from '@/context/ContentContext';
 import { getSiteContent } from '@/lib/contentService';
 import SiteWrapper from '@/components/SiteWrapper';
 
-const inter = Inter({
+const nunitoSans = Nunito_Sans({
   subsets: ['latin'],
-  display: 'swap',
-  variable: '--font-inter',
-});
-
-const playfairDisplay = Playfair_Display({
-  subsets: ['latin'],
-  weight: ['400', '600', '700'],
+  weight: ['300', '400', '500', '600', '700', '800'],
   style: ['normal', 'italic'],
   display: 'swap',
-  variable: '--font-playfair',
+  variable: '--font-nunito-sans',
 });
 
 export const metadata: Metadata = {
@@ -65,8 +59,8 @@ export default function RootLayout({
   const initialContent = getSiteContent();
 
   return (
-    <html lang="id" className={`${inter.variable} ${playfairDisplay.variable} scroll-smooth`}>
-      <body className={`${inter.className} bg-gray-50 text-[#0a1420] antialiased min-h-screen flex flex-col justify-between selection:bg-[#dfa82e]/20 selection:text-[#0a1420]`}>
+    <html lang="id" className={`${nunitoSans.variable} scroll-smooth`}>
+      <body className={`${nunitoSans.className} bg-gray-50 text-[#0a1420] antialiased min-h-screen flex flex-col justify-between selection:bg-[#dfa82e]/20 selection:text-[#0a1420]`}>
         <ContentProvider initialContent={initialContent}>
           <SiteWrapper>{children}</SiteWrapper>
         </ContentProvider>

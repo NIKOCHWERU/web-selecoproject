@@ -1664,7 +1664,7 @@ export function EditableSection({
     ...(customStyle.borderRadius ? { borderRadius: customStyle.borderRadius } : {}),
     ...(customStyle.boxShadow && customStyle.boxShadow !== 'none' ? { boxShadow: customStyle.boxShadow } : {}),
     ...(customStyle.textAlign ? { textAlign: customStyle.textAlign as any } : {}),
-    ...(customStyle.fontFamily === 'serif' ? { fontFamily: 'var(--font-playfair), Georgia, serif' } : customStyle.fontFamily === 'sans' ? { fontFamily: 'var(--font-inter), sans-serif' } : {}),
+    ...(customStyle.fontFamily === 'serif' || customStyle.fontFamily === 'sans' ? { fontFamily: "var(--font-nunito-sans), 'Nunito Sans', 'Helvetica Neue', sans-serif" } : {}),
     ...(customStyle.bgImage ? { backgroundImage: `linear-gradient(rgba(10,20,32,0.72), rgba(10,20,32,0.72)), url(${customStyle.bgImage})`, backgroundSize: 'cover', backgroundPosition: 'center' } : {}),
   };
 

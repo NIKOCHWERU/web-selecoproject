@@ -220,7 +220,7 @@ export default function UserManagement({ currentUsername = 'admin' }: UserManage
               <ShieldCheck className="w-3.5 h-3.5" /> Manajemen Akses &amp; Keamanan
             </div>
             <h1 className="font-serif-title text-2xl sm:text-3xl font-bold text-white">
-              Pengguna &amp; Akun Admin
+              Pengguna <span className="font-sans font-bold">&amp;</span> Akun Admin
             </h1>
             <p className="text-xs sm:text-sm text-slate-400 mt-1">
               Kelola daftar staf, editor, dan superadmin yang memiliki akses ke dashboard SELECO.

@@ -110,8 +110,10 @@ export default function ArticlesClient({ initialArticles }: ArticlesClientProps)
                 <span>Sentral Edukasi &amp; Publikasi SELECO</span>
               </div>
               <h1 className="text-3xl sm:text-4xl lg:text-5xl font-serif font-bold text-white leading-tight">
-                Wawasan &amp; Analisis{' '}
-                <span className="text-[#dfa82e]">Bisnis &amp; Regulasi</span>
+                Wawasan <span className="font-sans font-bold">&amp;</span> Analisis{' '}
+                <span className="text-[#dfa82e]">
+                  Bisnis <span className="font-sans font-bold">&amp;</span> Regulasi
+                </span>
               </h1>
               <p className="text-gray-300 text-sm mt-2.5 leading-relaxed font-light">
                 Kajian mendalam seputar legalitas korporasi, perizinan OSS RBA,

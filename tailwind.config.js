@@ -91,8 +91,8 @@ module.exports = {
         sm: 'calc(var(--radius) - 4px)',
       },
       fontFamily: {
-        sans: ['var(--font-inter)', 'Inter', 'system-ui', 'sans-serif'],
-        serif: ['var(--font-playfair)', 'Playfair Display', 'Georgia', 'serif'],
+        sans: ['var(--font-nunito-sans)', "'Nunito Sans'", "'Helvetica Neue'", 'Helvetica', 'Arial', 'sans-serif'],
+        serif: ['var(--font-nunito-sans)', "'Nunito Sans'", "'Helvetica Neue'", 'Helvetica', 'Arial', 'sans-serif'],
       },
       boxShadow: {
         subtle: '0 4px 20px -2px rgba(15, 32, 52, 0.05)',
