@@ -66,9 +66,11 @@ const formatDateShort = (dateStr: string) => {
 function RenderGutenbergBlock({
   block,
   onImageClick,
+  listStart,
 }: {
   block: GutenbergBlock;
   onImageClick: (src: string) => void;
+  listStart?: number;
 }) {
   const alignClass = {
     left: 'text-left',
@@ -165,8 +167,12 @@ function RenderGutenbergBlock({
     case 'list': {
       const items: string[] = block.content.items || [];
       if (block.content.listType === 'ordered') {
+        const startNum = listStart ?? block.content.start ?? 1;
         return (
-          <ol className="list-decimal list-outside space-y-2 my-5 pl-6 text-gray-700 text-base leading-relaxed">
+          <ol
+            start={startNum}
+            className="list-decimal list-outside space-y-2 my-5 pl-6 text-gray-700 text-base leading-relaxed"
+          >
             {items.map((item, idx) => (
               <li key={idx} className="pl-1">
                 {item}
@@ -503,13 +509,39 @@ export default function ArticleDetailClient({
               {/* Editorial Article Body */}
               <article className="max-w-none text-gray-800 leading-relaxed font-normal text-base">
                 {article.blocks && article.blocks.length > 0 ? (
-                  article.blocks.map((block) => (
-                    <RenderGutenbergBlock
-                      key={block.id}
-                      block={block}
-                      onImageClick={openLightbox}
-                    />
-                  ))
+                  (() => {
+                    let orderedCounter = 0;
+                    return article.blocks.map((block) => {
+                      let resolvedStart: number | undefined = undefined;
+                      if (
+                        block.type === 'heading' ||
+                        block.type === 'divider' ||
+                        block.type === 'cta'
+                      ) {
+                        orderedCounter = 0;
+                      } else if (
+                        block.type === 'list' &&
+                        block.content.listType === 'ordered'
+                      ) {
+                        const count = (block.content.items || []).length;
+                        if (typeof block.content.start === 'number' && block.content.start > 0) {
+                          resolvedStart = block.content.start;
+                          orderedCounter = resolvedStart + count - 1;
+                        } else {
+                          resolvedStart = orderedCounter + 1;
+                          orderedCounter = resolvedStart + count - 1;
+                        }
+                      }
+                      return (
+                        <RenderGutenbergBlock
+                          key={block.id}
+                          block={block}
+                          onImageClick={openLightbox}
+                          listStart={resolvedStart}
+                        />
+                      );
+                    });
+                  })()
                 ) : (
                   <p className="text-gray-500 italic">
                     Konten artikel belum ditambahkan.

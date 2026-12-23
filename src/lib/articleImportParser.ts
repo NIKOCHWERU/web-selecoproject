@@ -560,20 +560,35 @@ export function convertPlainTextToBlocks(
 
   let pendingListItems: string[] = [];
   let pendingListType: 'bullet' | 'ordered' | null = null;
+  let pendingListStart: number | undefined = undefined;
+  let sectionOrderedCounter = 0;
 
   const flushList = () => {
     if (pendingListItems.length > 0 && pendingListType) {
+      let resolvedStart = pendingListStart;
+      if (pendingListType === 'ordered') {
+        if ((!resolvedStart || resolvedStart === 1) && sectionOrderedCounter > 0) {
+          resolvedStart = sectionOrderedCounter + 1;
+        }
+        const effectiveStart = resolvedStart || 1;
+        sectionOrderedCounter = effectiveStart + pendingListItems.length - 1;
+        resolvedStart = effectiveStart;
+      }
       blocks.push({
         id: nextId(),
         type: 'list',
         content: {
           listType: pendingListType,
           items: pendingListItems,
+          ...(pendingListType === 'ordered' && resolvedStart
+            ? { start: resolvedStart }
+            : {}),
         },
       });
     }
     pendingListItems = [];
     pendingListType = null;
+    pendingListStart = undefined;
   };
 
   for (let i = 0; i < lines.length; i++) {
@@ -589,11 +604,15 @@ export function convertPlainTextToBlocks(
     }
 
     // Ordered item: 1. ..., 1) ...
-    const orderedMatch = line.match(/^\d+[\.\)]\s+(.+)$/);
-    if (orderedMatch && line.length > 10) {
+    const orderedMatch = line.match(/^(\d+)[\.\)]\s+(.+)$/);
+    if (orderedMatch && orderedMatch[2].trim().length >= 2) {
       if (pendingListType === 'bullet') flushList();
+      const itemNum = parseInt(orderedMatch[1], 10);
+      if (pendingListType !== 'ordered') {
+        pendingListStart = Number.isFinite(itemNum) && itemNum > 0 ? itemNum : 1;
+      }
       pendingListType = 'ordered';
-      pendingListItems.push(orderedMatch[1].trim());
+      pendingListItems.push(orderedMatch[2].trim());
       continue;
     }
 
@@ -616,6 +635,7 @@ export function convertPlainTextToBlocks(
       (line.endsWith('?') || (!endsWithSentencePunct && i < lines.length - 1));
 
     if (isHeading) {
+      sectionOrderedCounter = 0;
       blocks.push({
         id: nextId(),
         type: 'heading',

@@ -26,6 +26,7 @@ export interface GutenbergBlock {
     code?: string;
     items?: string[];
     listType?: 'bullet' | 'ordered';
+    start?: number;
     calloutType?: 'info' | 'warning' | 'tip' | 'success';
     title?: string;
     // Table block support
