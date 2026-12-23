@@ -52,6 +52,10 @@
     font-family: var(--font-nunito-sans), 'Nunito Sans', 'Helvetica Neue', Helvetica, Arial, sans-serif;
   }
 
+  h1, h2, h3, h4, h5, h6 {
+    font-weight: 700;
+  }
+
   ::selection {
     background-color: #b88917;
     color: #ffffff;
@@ -68,6 +72,7 @@
 @layer components {
   .font-serif-title {
     font-family: var(--font-nunito-sans), 'Nunito Sans', 'Helvetica Neue', Helvetica, Arial, sans-serif;
+    font-weight: 700;
   }
 
   /* Corporate crisp 1px border utility */
