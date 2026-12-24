@@ -79,11 +79,11 @@ export default function DevPortalPage() {
           </div>
 
           <Link
-            href="/admin"
+            href="/admin/import-web"
             className="px-4 py-2 bg-gradient-to-r from-amber-400 to-amber-500 hover:brightness-110 text-slate-950 font-bold rounded-xl text-xs flex items-center gap-2 transition-all shadow-amber-400/20"
           >
             <Sliders className="w-4 h-4 text-slate-950" />
-            <span>Edit Isi Web</span>
+            <span>Import Isi Web</span>
           </Link>
         </div>
 
@@ -153,15 +153,15 @@ export default function DevPortalPage() {
           </div>
         </div>
 
-        {/* Editor Shortcuts */}
+        {/* Admin Shortcuts */}
         <div className="space-y-3 mb-8">
           <h2 className="text-xs uppercase tracking-wide text-amber-400 font-bold flex items-center gap-2">
             <Sparkles className="w-3.5 h-3.5" />
-            <span>Akses Editor Web SELECO</span>
+            <span>Akses Pengelolaan Website SELECO</span>
           </h2>
           <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
             <Link
-              href="/edit-view"
+              href="/admin/import-web"
               className="p-4 bg-amber-500/10 hover:bg-amber-500/15 border border-amber-400/40 rounded-xl flex items-center justify-between group transition-all"
             >
               <div className="flex items-center gap-3">
@@ -170,9 +170,9 @@ export default function DevPortalPage() {
                 </div>
                 <div>
                   <span className="text-xs font-bold text-amber-300 block">
-                    Mode Visual (/edit-view)
+                    Import Isi Web (/admin/import-web)
                   </span>
-                  <span className="text-xs text-slate-400">Klik langsung teks, link & tombol untuk edit ala Elementor</span>
+                  <span className="text-xs text-slate-400">Import &amp; export teks, gambar, serta SEO website via Excel</span>
                 </div>
               </div>
               <ArrowRight className="w-4 h-4 text-amber-400 group-hover:translate-x-1 transition-all" />
@@ -188,9 +188,9 @@ export default function DevPortalPage() {
                 </div>
                 <div>
                   <span className="text-xs font-bold text-white block group-hover:text-amber-300 transition-colors">
-                    Mode Formulir (/admin)
+                    Dashboard Admin (/admin)
                   </span>
-                  <span className="text-xs text-slate-400">Dashboard isi web lengkap, artikel, & manajemen pengguna</span>
+                  <span className="text-xs text-slate-400">Hub utama import isi web, artikel berita, &amp; manajemen pengguna</span>
                 </div>
               </div>
               <ArrowRight className="w-4 h-4 text-slate-500 group-hover:text-amber-400 group-hover:translate-x-1 transition-all" />

@@ -91,10 +91,10 @@ export default function SiteWrapper({ children }: SiteWrapperProps) {
           </div>
           <div className="flex items-center gap-2 shrink-0">
             <Link
-              href="/admin/editor"
+              href="/admin/import-web"
               className="px-2.5 py-1 bg-[#0f2034] text-white rounded text-xs font-bold hover:brightness-125 transition-all flex items-center gap-1"
             >
-              <span>Editor Web</span>
+              <span>Import Isi Web</span>
             </Link>
             <Link
               href="/admin"

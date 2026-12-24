@@ -207,44 +207,44 @@ export default function AdminClient() {
 
           <TabsContent value="modules" className="space-y-6">
             <div className="grid grid-cols-1 gap-6 lg:grid-cols-2">
-              {/* MODUL 1: VISUAL BUILDER WEB */}
-              <Card className="flex flex-col justify-between hover:border-[#dfa82e]/50 transition-all">
+              {/* MODUL 1: IMPORT & EXPORT ISI WEB (EXCEL) */}
+              <Card className="flex flex-col justify-between hover:border-emerald-500/50 transition-all">
                 <CardHeader>
                   <div className="flex items-center justify-between mb-2">
-                    <div className="flex size-10 items-center justify-center rounded-xl bg-primary/10 border border-[#dfa82e]/30 text-[#dfa82e]">
-                      <Icons.forms className="size-5" />
+                    <div className="flex size-10 items-center justify-center rounded-xl bg-emerald-500/10 border border-emerald-500/30 text-emerald-400">
+                      <FileSpreadsheet className="size-5" />
                     </div>
-                    <Badge variant="default">Visual Builder</Badge>
+                    <Badge variant="success">Excel Sync</Badge>
                   </div>
-                  <CardTitle className="text-xl">1. Editor Web (Ala Elementor)</CardTitle>
+                  <CardTitle className="text-xl">1. Import &amp; Export Isi Web</CardTitle>
                   <CardDescription>
-                    Editor visual langsung untuk mengedit website seperti Elementor di WordPress. Klik langsung pada teks, ubah video latar kantor, ganti gambar, kontak &amp; WhatsApp.
+                    Kelola seluruh teks, gambar, video, layanan, kontak, dan Title/SEO halaman website secara terpusat melalui file Excel standar SELECO.
                   </CardDescription>
                 </CardHeader>
                 <CardContent className="space-y-3">
                   <div className="rounded-lg border border-border/60 bg-muted/30 p-3.5 space-y-2 text-xs text-muted-foreground">
                     <div className="flex items-center gap-2 text-foreground font-medium">
-                      <Icons.check className="size-3.5 text-[#dfa82e]" />
-                      <span>Live Visual Preview Desktop, Tablet &amp; Mobile</span>
+                      <Icons.check className="size-3.5 text-emerald-400" />
+                      <span>Export template Excel 2 sheet dengan desain asli identik</span>
                     </div>
                     <div className="flex items-center gap-2 text-foreground font-medium">
-                      <Icons.check className="size-3.5 text-[#dfa82e]" />
-                      <span>Ganti Video Latar Ruang Konsultasi Kantor</span>
+                      <Icons.check className="size-3.5 text-emerald-400" />
+                      <span>Import otomatis isi website dari kolom After (.xlsx)</span>
                     </div>
                     <div className="flex items-center gap-2 text-foreground font-medium">
-                      <Icons.check className="size-3.5 text-[#dfa82e]" />
-                      <span>Ubah 5 Pilar Layanan, Angka Statistik, &amp; Kontak</span>
+                      <Icons.check className="size-3.5 text-emerald-400" />
+                      <span>Pratinjau perubahan Before → After sebelum disimpan</span>
                     </div>
                     <div className="flex items-center gap-2 text-foreground font-medium">
-                      <Icons.check className="size-3.5 text-[#dfa82e]" />
-                      <span>1-Klik Simpan langsung tayang ke publik</span>
+                      <Icons.check className="size-3.5 text-emerald-400" />
+                      <span>Tombol Undo 1-klik ke kondisi sebelum import terakhir</span>
                     </div>
                   </div>
                 </CardContent>
                 <CardFooter className="pt-4 flex flex-col sm:flex-row gap-2">
                   <Button asChild className="flex-1">
-                    <Link href="/admin/editor" className="flex items-center justify-center gap-2">
-                      <span>Buka Editor Web Visual</span>
+                    <Link href="/admin/import-web" className="flex items-center justify-center gap-2">
+                      <span>Buka Import Isi Web</span>
                       <Icons.arrowRight className="size-4" />
                     </Link>
                   </Button>
@@ -255,7 +255,7 @@ export default function AdminClient() {
                     className="border-emerald-500/40 text-emerald-300 hover:bg-emerald-500/10"
                   >
                     <FileSpreadsheet className="size-4 mr-1.5" />
-                    <span>Export / Import Excel</span>
+                    <span>Popup Cepat</span>
                   </Button>
                 </CardFooter>
               </Card>

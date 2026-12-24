@@ -141,9 +141,9 @@ export default function AdminHeader({
                 </Link>
               </DropdownMenuItem>
               <DropdownMenuItem asChild>
-                <Link href="/admin/editor" className="flex items-center gap-2">
+                <Link href="/admin/import-web" className="flex items-center gap-2">
                   <Icons.forms className="size-4" />
-                  <span>Editor Web</span>
+                  <span>Import Isi Web</span>
                 </Link>
               </DropdownMenuItem>
               <DropdownMenuItem asChild>

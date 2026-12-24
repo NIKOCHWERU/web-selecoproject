@@ -1,15 +1,5 @@
-import { Metadata } from 'next';
-import VisualCmsEditor from '@/components/web-editor/VisualCmsEditor';
+import { redirect } from 'next/navigation';
 
-export const metadata: Metadata = {
-  title: 'SELECO Visual CMS Builder | /edit-view',
-  description: 'Editor visual bergaya Elementor untuk mengelola konten, Hero video/gambar, dan tampilan website SELECO.',
-  robots: {
-    index: false,
-    follow: false,
-  },
-};
-
-export default function EditViewPage() {
-  return <VisualCmsEditor />;
+export default function EditViewRedirectPage() {
+  redirect('/admin/import-web');
 }

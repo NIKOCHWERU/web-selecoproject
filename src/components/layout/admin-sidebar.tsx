@@ -39,10 +39,10 @@ export default function AdminSidebar({
       match: pathname === '/admin',
     },
     {
-      title: 'Editor Web',
-      url: '/admin/editor',
+      title: 'Import Isi Web',
+      url: '/admin/import-web',
       icon: Icons.forms,
-      match: pathname.startsWith('/admin/editor'),
+      match: pathname.startsWith('/admin/import-web') || pathname.startsWith('/admin/editor'),
     },
     {
       title: 'Kelola Artikel',
