@@ -7,6 +7,7 @@ import {
   CheckCircle2,
   Download,
   FileSpreadsheet,
+  History,
   Loader2,
   RotateCcw,
   Upload,
@@ -47,6 +48,7 @@ export default function SiteContentExcelPanel({
   const [isPreviewing, setIsPreviewing] = useState(false);
   const [isApplying, setIsApplying] = useState(false);
   const [isUndoing, setIsUndoing] = useState(false);
+  const [isResetting, setIsResetting] = useState(false);
 
   const [backupInfo, setBackupInfo] = useState<{
     hasBackup: boolean;
@@ -231,7 +233,7 @@ export default function SiteContentExcelPanel({
 
       setStatusMsg({
         type: 'success',
-        text: data.message || 'Konten website berhasil dikembalikan ke sebelum import terakhir.',
+        text: data.message || 'Konten website berhasil dikembalikan ke sebelum perubahan terakhir.',
       });
       setBackupInfo({ hasBackup: false });
 
@@ -245,6 +247,55 @@ export default function SiteContentExcelPanel({
       });
     } finally {
       setIsUndoing(false);
+    }
+  };
+
+  const handleResetToInitial = async () => {
+    if (
+      !window.confirm(
+        'Kembalikan seluruh teks, gambar, kontak, dan SEO website ke desain awal sekarang? Perubahan sebelumnya masih bisa dibatalkan dengan tombol Undo.'
+      )
+    ) {
+      return;
+    }
+    setIsResetting(true);
+    setStatusMsg(null);
+    try {
+      const res = await fetch('/api/admin/content/excel', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ action: 'resetToInitial' }),
+      });
+      const data = await res.json();
+      if (!res.ok || !data.success) {
+        throw new Error(data.error || 'Gagal mengembalikan ke tampilan awal.');
+      }
+
+      setStatusMsg({
+        type: 'success',
+        text:
+          data.message ||
+          'Seluruh isi website berhasil dikembalikan seperti desain awal!',
+      });
+      setPreviewChanges(null);
+      setSelectedFile(null);
+      if (fileInputRef.current) fileInputRef.current.value = '';
+      setBackupInfo({
+        hasBackup: Boolean(data.hasBackup),
+        timestamp: data.backupTimestamp,
+        changeCount: data.backupChangeCount,
+      });
+
+      if (data.content && onApplied) {
+        onApplied(data.content);
+      }
+    } catch (error: any) {
+      setStatusMsg({
+        type: 'error',
+        text: error.message || 'Gagal mengembalikan website seperti awal.',
+      });
+    } finally {
+      setIsResetting(false);
     }
   };
 
@@ -331,6 +382,7 @@ export default function SiteContentExcelPanel({
           <div className="flex flex-wrap gap-2 pt-1">
             <button
               type="button"
+              data-tour="excel-download-template"
               disabled={isExporting}
               onClick={() => handleExport(false)}
               className="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-lg bg-[#dfa82e] hover:brightness-105 text-[#0a1420] text-xs font-bold disabled:opacity-50 cursor-pointer transition-all"
@@ -344,6 +396,7 @@ export default function SiteContentExcelPanel({
             </button>
             <button
               type="button"
+              data-tour="excel-download-full"
               disabled={isExporting}
               onClick={() => handleExport(true)}
               className={`inline-flex items-center gap-1.5 px-3 py-2 rounded-lg border text-xs font-semibold disabled:opacity-50 cursor-pointer ${
@@ -407,7 +460,7 @@ export default function SiteContentExcelPanel({
             Unggah file Excel yang sudah diisi pada kolom <strong>After</strong> (mendukung teks, URL media, maupun gambar langsung di sel After). Baris dengan kolom After kosong tidak akan diubah.
           </p>
 
-          <div className="flex flex-wrap items-center gap-2.5 pt-1">
+          <div className="flex flex-wrap items-center gap-2 pt-1">
             <input
               ref={fileInputRef}
               type="file"
@@ -417,7 +470,8 @@ export default function SiteContentExcelPanel({
             />
             <button
               type="button"
-              disabled={isPreviewing || isApplying}
+              data-tour="excel-upload-file"
+              disabled={isPreviewing || isApplying || isResetting}
               onClick={() => fileInputRef.current?.click()}
               className="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-lg bg-blue-600 hover:bg-blue-700 text-white text-xs font-bold disabled:opacity-50 cursor-pointer"
             >
@@ -428,8 +482,29 @@ export default function SiteContentExcelPanel({
               )}
               <span>{selectedFile ? 'Pilih File Excel Lain' : 'Pilih File Excel (.xlsx)'}</span>
             </button>
+
+            <button
+              type="button"
+              data-tour="excel-reset-initial"
+              disabled={isResetting || isApplying || isPreviewing}
+              onClick={handleResetToInitial}
+              className={`inline-flex items-center gap-1.5 px-3 py-2 rounded-lg border text-xs font-semibold disabled:opacity-50 cursor-pointer ${
+                isLight
+                  ? 'border-rose-200 bg-rose-50 hover:bg-rose-100 text-rose-700'
+                  : 'border-rose-500/40 bg-rose-500/10 hover:bg-rose-500/20 text-rose-300'
+              }`}
+              title="Kembalikan seluruh konten website ke desain awal sekarang"
+            >
+              {isResetting ? (
+                <Loader2 className="w-3.5 h-3.5 animate-spin" />
+              ) : (
+                <History className="w-3.5 h-3.5" />
+              )}
+              <span>Kembalikan Seperti Awal</span>
+            </button>
+
             {selectedFile && (
-              <span className={`text-xs truncate max-w-[240px] ${isLight ? 'text-slate-600' : 'text-muted-foreground'}`}>
+              <span className={`text-xs truncate max-w-[200px] ${isLight ? 'text-slate-600' : 'text-muted-foreground'}`}>
                 {selectedFile.name}
               </span>
             )}

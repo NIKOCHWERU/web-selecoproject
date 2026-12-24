@@ -1,0 +1,308 @@
+{
+  "global": {
+    "brandName": "SELECO PROJECT",
+    "brandTagline": "SEDANA LEGAL CONSULTANT",
+    "companyName": "PT. SELECO SWAKARYA NUSANTARA",
+    "whatsappNumber": "6282211020022",
+    "whatsappDisplay": "0822-1102-0022",
+    "phone": "+62 822-1102-0022",
+    "email": "hello@selecoproject.com",
+    "address": "Jl. M.H. Thamrin No. 9 Lt 12, Kebon Sirih, Menteng, DKI Jakarta 10340",
+    "consultationUrl": "/kontak",
+    "consultationText": "Konsultasi Sekarang",
+    "badgeText": "Satu Mitra untuk Beragam Kebutuhan Profesional",
+    "totalServices": "445+",
+    "litigationCount": "445",
+    "litigationLabel": "Solusi Layanan Terintegrasi",
+    "ossLicenseCount": "441+",
+    "ossLicenseLabel": "Klasifikasi Izin OSS RBA",
+    "trustStat3Number": "100%",
+    "trustStat3Label": "Komitmen Kerahasiaan Klien.",
+    "trustStat4Number": "Nasional",
+    "trustStat4Label": "Jangkauan Seluruh Indonesia",
+    "logo": "/logo-seleco.png"
+  },
+  "navbar": {
+    "links": [
+      {
+        "name": "Beranda",
+        "href": "/"
+      },
+      {
+        "name": "Profile Perusahaan",
+        "href": "/tentang"
+      },
+      {
+        "name": "Layanan Profesional",
+        "href": "/layanan"
+      },
+      {
+        "name": "Pusat Informasi",
+        "href": "/insight"
+      },
+      {
+        "name": "Hubungi Kami",
+        "href": "/kontak"
+      }
+    ]
+  },
+  "hero": {
+    "topBadge": "Satu Mitra untuk Beragam Kebutuhan Profesional",
+    "headlinePart1": "Solusi Terintegrasi untuk Mendukung Kebutuhan Hukum dan Bisnis Anda",
+    "headlineItalic": "di Seluruh Indonesia",
+    "subheadline": "SELECO menghadirkan layanan profesional yang komprehensif dan terintegrasi dalam bidang hukum, perizinan, keimigrasian, perpajakan, pertanahan, serta pengembangan sumber daya manusia. Dengan pendekatan strategis dan berorientasi pada kebutuhan klien, SELECO menjadi mitra terpercaya dalam menghadirkan solusi yang tepat, efektif, dan berkelanjutan. #YouBetterWithUs",
+    "bgImage": "https://images.unsplash.com/photo-1453945619913-79ec89a82c51?auto=format&fit=crop&w=1920&q=80",
+    "bgVideo": "/bg_hero.mp4",
+    "ctaButton1Text": "Jelajahi 445+ Layanan",
+    "ctaButton1Link": "/layanan",
+    "ctaButton2Text": "Jadwalkan Konsultasi",
+    "ctaButton2Link": "/kontak",
+    "featurePills": [
+      "Perizinan Usaha & Legalitas",
+      "Keimigrasian & Tenaga Kerja Asing",
+      "Perpajakan Korporasi",
+      "Pertanahan & Administrasi Pertanahan",
+      "Ketenagakerjaan & Pengembangan SDM"
+    ],
+    "sealQuote": "#YouBetterWithUs",
+    "sealDescription": "Layanan komprehensif dan terintegrasi se-Indonesia. Dapatkan langkah serta solusi yang lebih efektif dan pasti bersama kami.",
+    "stat1Number": "445+",
+    "stat1Label": "Solusi Layanan Terintegrasi",
+    "stat2Number": "441+",
+    "stat2Label": "Klasifikasi Izin OSS RBA"
+  },
+  "about": {
+    "badge": "Profesional Perusahaan",
+    "title": "Lebih dari Sekadar Layanan Perizinan.",
+    "titleAccent": "Mitra Strategis untuk Kepastian dan Keberlanjutan Bisnis Anda.",
+    "paragraph1": "PT SELECO SWAKARYA NUSANTARA, yang dikenal sebagai SELECO (Sedana Legal Consultant), merupakan perusahaan konsultan profesional yang berkantor di kawasan M.H. Thamrin, Jakarta Pusat. Kami menyediakan layanan terpadu dalam bidang legalitas usaha, keimigrasian dan tenaga kerja asing, perpajakan korporasi, pertanahan, serta ketenagakerjaan. Melalui pendekatan multidisipliner, seluruh kebutuhan tersebut ditangani secara terintegrasi dalam satu kemitraan profesional.",
+    "paragraph2": "Dengan penguasaan lebih dari 411 klasifikasi perizinan OSS RBA serta koordinasi dengan kementerian dan instansi pemerintah daerah di seluruh Indonesia, kami memastikan setiap proses berjalan secara sistematis, terukur, dan berlandaskan ketentuan regulasi yang berlaku.",
+    "image1": "https://images.unsplash.com/photo-1479142506502-19b3a3b7ff33?auto=format&fit=crop&w=1200&q=80",
+    "image2": "https://images.unsplash.com/photo-1589994965851-a8f479c573a9?auto=format&fit=crop&w=800&q=80",
+    "experienceYears": "10+",
+    "values": [
+      {
+        "title": "Kepatuhan Regulasi",
+        "description": "Setiap dokumen dan proses layanan disusun berdasarkan ketentuan hukum serta regulasi yang berlaku."
+      },
+      {
+        "title": "Perencanaan Strategis.",
+        "description": "Setiap tahapan perizinan, persyaratan teknis, dan potensi kendala dipetakan secara sistematis sebelum proses pengajuan dilakukan."
+      },
+      {
+        "title": "Transparansi dan Akuntabilitas.",
+        "description": "Setiap perkembangan pekerjaan dilaporkan secara berkala, disertai rincian biaya resmi (PNBP) dan jasa konsultasi secara tertulis sejak awal kerja sama."
+      },
+      {
+        "title": "Perlindungan Data dan Kerahasiaan.",
+        "description": "Seluruh dokumen, informasi keuangan, dan arsip internal klien dikelola dengan standar keamanan serta prosedur kerahasiaan yang ketat."
+      }
+    ]
+  },
+  "services": {
+    "badge": "Bidang Layanan",
+    "title": "Lima Keahlian, Satu Solusi Terintegrasi",
+    "subtitle": "Melalui sinergi keahlian lintas bidang, kami menghadirkan standar pendampingan profesional yang komprehensif guna memperkuat fondasi hukum, menjaga kepatuhan, dan mendukung pertumbuhan bisnis berkelanjutan.",
+    "ctaBannerTitle": "Memerlukan Pendampingan Khusus?",
+    "ctaBannerSubtitle": "Sampaikan informasi mengenai bidang usaha dan lokasi proyek Anda. Tim kami akan melakukan penelaahan KBLI serta mengidentifikasi instansi berwenang untuk memberikan rekomendasi langkah penanganan yang tepat.",
+    "ctaBannerButtonText": "Konsultasikan Kebutuhan Anda via WhatsApp",
+    "pillars": [
+      {
+        "id": "perizinan",
+        "name": "Konsultasi Legalitas dan Perizinan",
+        "count": "242 Layanan",
+        "description": "Layanan pendirian badan usaha PT, CV, dan PMA, pengurusan legalitas melalui OSS RBA, PB UMKU, serta pemenuhan perizinan sektoral dan sertifikasi BPOM, Halal, dan SNI.",
+        "linkText": "Lihat 242 Layanan Perizinan",
+        "linkUrl": "/layanan?cat=perizinan",
+        "iconName": "FileCheck"
+      },
+      {
+        "id": "imigrasi",
+        "name": "Konsultasi Keimigrasian dan TKA",
+        "count": "36 Layanan",
+        "description": "Pendampingan visa bisnis dan investor, KITAS/ITAS kerja, ITAP, RPTKA, paspor, serta pemenuhan dokumen keimigrasian bagi WNA.",
+        "linkText": "Lihat 36 Layanan Imigrasi",
+        "linkUrl": "/layanan?cat=imigrasi",
+        "iconName": "Globe"
+      },
+      {
+        "id": "pajak",
+        "name": "Konsultasi Perpajakan Korporasi",
+        "count": "86 Layanan",
+        "description": "Pendampingan perencanaan pajak badan, pelaporan SPT Masa dan Tahunan, pengajuan restitusi, serta pendampingan dalam proses pemeriksaan pajak.",
+        "linkText": "Lihat 86 Layanan Pajak",
+        "linkUrl": "/layanan?cat=pajak",
+        "iconName": "Receipt"
+      },
+      {
+        "id": "pertanahan",
+        "name": "Konsultasi Pertanahan dan Properti",
+        "count": "45 Layanan",
+        "description": "Pendampingan pengurusan SHM, HGB, dan HGU, pemeriksaan keabsahan sertifikat, balik nama, roya hak tanggungan, KKPR, serta pengurusan PBG dan SLF.",
+        "linkText": "Lihat 45 Layanan Pertanahan",
+        "linkUrl": "/layanan?cat=pertanahan",
+        "iconName": "Landmark"
+      },
+      {
+        "id": "sdm",
+        "name": "Konsultasi Ketenagakerjaan dan SDM",
+        "count": "36 Layanan",
+        "description": "Pendampingan penyusunan Peraturan Perusahaan, PKB, struktur dan skala upah, kontrak PKWT/PKWTT, kepatuhan BPJS, serta audit ketenagakerjaan.",
+        "linkText": "Lihat 36 Layanan SDM",
+        "linkUrl": "/layanan?cat=sdm",
+        "iconName": "Users"
+      }
+    ]
+  },
+  "retainer": {
+    "badge": "Layanan Retainer Korporasi",
+    "title": "Dukungan Profesional Terintegrasi, Tanpa Perlu Membentuk Divisi Internal.",
+    "subtitle": "Melalui satu perjanjian kerja sama bulanan, perusahaan Anda memperoleh akses terhadap pendampingan profesional di bidang hukum, perizinan, perpajakan, keimigrasian, pertanahan, serta ketenagakerjaan dengan skema biaya yang terencana dan transparan.",
+    "ctaTitle": "Skema Retainer yang Disesuaikan dengan Kebutuhan Korporasi Anda",
+    "ctaSubtitle": "Sampaikan kebutuhan operasional dan prioritas perusahaan Anda. Kami akan menyusun proposal kerja sama yang memuat ruang lingkup layanan, mekanisme pendampingan, serta skema biaya secara tertulis.",
+    "ctaButtonText": "Ajukan Proposal Retainer",
+    "serviceItems": [
+      "Konsultasi dan pendampingan terkait kebutuhan bisnis serta perizinan melalui telepon, WhatsApp, maupun pertemuan langsung.",
+      "Penelaahan, penyusunan, dan penyempurnaan rancangan perjanjian kerja sama komersial.",
+      "Penyusunan dan pembaruan Peraturan Perusahaan serta dokumen perjanjian kerja.",
+      "Pemantauan masa berlaku NIB, izin operasional, serta kewajiban pelaporan LKPM melalui sistem OSS RBA.",
+      "Pendampingan administrasi perpajakan berkala, dokumentasi tenaga kerja asing, serta kebutuhan administrasi pertanahan.",
+      "Evaluasi kepatuhan secara berkala untuk mengidentifikasi potensi risiko dan meminimalkan kemungkinan sanksi administratif."
+    ]
+  },
+  "team": {
+    "badge": "Tim Praktisi",
+    "title": "Ditangani Langsung oleh Konsultan Berpengalaman",
+    "subtitle": "Praktisi konsultan korporasi dan kepatuhan regulasi",
+    "members": [
+      {
+        "id": "1",
+        "name": "Bramantyo Kusuma, S.H., M.H.",
+        "role": "Managing Partner & Corporate Consultant",
+        "specialization": "Perizinan Usaha, Investasi & Tata Kelola Korporasi",
+        "image": "https://images.unsplash.com/photo-1521587760476-6c12a4b040da?auto=format&fit=crop&w=800&q=80",
+        "bio": "Berpengalaman lebih dari 10 tahun menangani perizinan investasi, pendirian badan usaha, dan kepatuhan regulasi perusahaan nasional maupun multinasional."
+      },
+      {
+        "id": "2",
+        "name": "Dimas Dananjaya, S.H., LL.M.",
+        "role": "Partner - Immigration & Tax Consultant",
+        "specialization": "Keimigrasian Bisnis & Kepatuhan Pajak Badan",
+        "image": "https://images.unsplash.com/photo-1589829545856-d10d557cf95f?auto=format&fit=crop&w=800&q=80",
+        "bio": "Menangani regulasi penanaman modal, perizinan tenaga kerja asing (RPTKA dan KITAS), serta kepatuhan pelaporan perpajakan perusahaan."
+      },
+      {
+        "id": "3",
+        "name": "Citra Larasati, S.H., M.Kn.",
+        "role": "Senior Consultant - Land & HR Specialist",
+        "specialization": "Pertanahan BPN & Ketenagakerjaan",
+        "image": "https://images.unsplash.com/photo-1573496359142-b8d87734a5a2?auto=format&fit=crop&w=800&q=80",
+        "bio": "Menangani audit legalitas sertifikat tanah dan perizinan tata ruang BPN, serta penyusunan Peraturan Perusahaan, PKB, dan audit ketenagakerjaan."
+      }
+    ]
+  },
+  "insights": {
+    "badge": "Publikasi dan Informasi Regulasi",
+    "title": "Dinamika Regulasi, Wawasan Strategis untuk Bisnis Anda.",
+    "subtitle": "Menghadirkan informasi terkini mengenai perkembangan regulasi, analisis kebijakan, serta panduan praktis dari tim konsultan kami untuk mendukung pengambilan keputusan bisnis yang tepat dan terarah.",
+    "articles": [
+      {
+        "id": "1",
+        "title": "Panduan Penyesuaian Perizinan Usaha melalui OSS RBA 2026",
+        "tag": "Perizinan Berusaha dan OSS",
+        "date": "10 Sep 2026",
+        "readTime": "5 menit baca",
+        "image": "https://images.unsplash.com/photo-1521587760476-6c12a4b040da?auto=format&fit=crop&w=800&q=80",
+        "excerpt": "Pembahasan mengenai penyesuaian KBLI, pemenuhan persyaratan dasar, serta tahapan penyesuaian perizinan berusaha berbasis risiko sesuai ketentuan yang berlaku."
+      },
+      {
+        "id": "2",
+        "title": "Panduan Kepatuhan Pelaporan SPT Tahunan Badan",
+        "tag": "Perpajakan Korporasi",
+        "date": "04 Sep 2026",
+        "readTime": "7 menit baca",
+        "image": "https://images.unsplash.com/photo-1450101499163-c8848c66ca85?auto=format&fit=crop&w=800&q=80",
+        "excerpt": "Pembahasan mengenai kelengkapan dokumen perpajakan, ketentuan dan jadwal pelaporan, serta langkah pemenuhan kewajiban pajak guna meminimalkan risiko sanksi administratif."
+      },
+      {
+        "id": "3",
+        "title": "Panduan KITAS Investor dan Perizinan Kerja Tenaga Kerja Asing",
+        "tag": "Keimigrasian dan Tenaga Kerja Asing",
+        "date": "28 Agu 2026",
+        "readTime": "6 menit baca",
+        "image": "https://images.unsplash.com/photo-1589994965851-a8f479c573a9?auto=format&fit=crop&w=800&q=80",
+        "excerpt": "Pembahasan mengenai tahapan pengajuan RPTKA, proses notifikasi Kementerian Ketenagakerjaan, hingga pengurusan izin tinggal bagi tenaga kerja asing dan investor, termasuk KITAS dan ITAP sesuai ketentuan yang berlaku."
+      }
+    ]
+  },
+  "faq": {
+    "badge": "Pertanyaan yang Sering Diajukan",
+    "title": "Informasi Penting Seputar Layanan dan Pendampingan Kami",
+    "subtitle": "Temukan informasi mengenai prosedur konsultasi, estimasi waktu penyelesaian, cakupan layanan, serta skema biaya untuk membantu Anda memahami proses kerja sama secara lebih menyeluruh.",
+    "items": [
+      {
+        "question": "Bagaimana tahapan konsultasi awal dengan SELECO?",
+        "answer": "Anda dapat menghubungi tim kami melalui WhatsApp atau formulir konsultasi yang tersedia pada website. Selanjutnya, kami akan menjadwalkan pertemuan secara langsung di kantor Jakarta Pusat maupun secara daring, melakukan penelaahan awal terhadap dokumen, serta menyusun rekomendasi tahapan penanganan sesuai kebutuhan Anda."
+      },
+      {
+        "question": "Berapa estimasi waktu pengurusan perizinan usaha melalui OSS RBA?",
+        "answer": "Estimasi waktu penyelesaian bergantung pada klasifikasi KBLI, tingkat risiko kegiatan usaha, serta pemenuhan persyaratan yang berlaku. Untuk kegiatan usaha berisiko rendah dan menengah rendah, penerbitan NIB dapat berlangsung relatif cepat setelah persyaratan terpenuhi. Sementara itu, kegiatan usaha berisiko tinggi maupun yang memerlukan persetujuan teknis membutuhkan proses verifikasi dan pemenuhan persyaratan dari instansi berwenang."
+      },
+      {
+        "question": "Apakah layanan tersedia untuk wilayah di luar Jabodetabek?",
+        "answer": "Ya. Kami menyediakan pendampingan untuk kebutuhan legalitas badan usaha, perizinan OSS RBA, serta perizinan sektoral di berbagai wilayah Indonesia melalui koordinasi dengan kementerian teknis dan instansi pemerintah daerah terkait."
+      },
+      {
+        "question": "Apa manfaat menggunakan Program Retainer Bulanan?",
+        "answer": "Program Retainer Bulanan memberikan akses terhadap pendampingan profesional lintas bidang tanpa perlu membentuk divisi legal internal secara mandiri. Cakupan layanan dapat meliputi penelaahan kontrak, konsultasi regulasi, pemantauan perizinan, administrasi ketenagakerjaan, serta evaluasi kepatuhan secara berkala sesuai ruang lingkup perjanjian kerja sama."
+      },
+      {
+        "question": "Bagaimana transparansi biaya jasa konsultan dan biaya resmi instansi?",
+        "answer": "Seluruh komponen biaya disampaikan secara tertulis melalui Surat Penawaran dan Perjanjian Kerja Sama sebelum pekerjaan dimulai. Rincian tersebut memisahkan biaya resmi instansi, seperti PNBP atau retribusi, dari biaya jasa konsultasi sehingga setiap pengeluaran dapat diketahui secara jelas."
+      }
+    ]
+  },
+  "contact": {
+    "badge": "Hubungi Kami",
+    "title": "Sampaikan Kebutuhan Anda, Kami Hadirkan Solusi Profesional.",
+    "subtitle": "Sampaikan kebutuhan konsultasi Anda melalui formulir berikut. Tim kami akan meninjau informasi yang disampaikan dan memberikan tanggapan pada hari kerja, Senin hingga Jumat.",
+    "formTitle": "Formulir Konsultasi Awal",
+    "formSubtitle": "Seluruh keterangan yang Anda kirimkan dijaga kerahasiaannya dan langsung diteruskan ke tim konsultan kami.",
+    "offices": [
+      {
+        "city": "Jakarta (Kantor Utama)",
+        "name": "PT. SELECO SWAKARYA NUSANTARA",
+        "address": "Jl. M.H. Thamrin No. 9 Lt. 12, Kebon Sirih, Menteng, Jakarta Pusat, DKI Jakarta 10340",
+        "phone": "+62 822-1102-0022"
+      }
+    ]
+  },
+  "footer": {
+    "description": "Sebagai bagian dari PT SELECO SWAKARYA NUSANTARA, SELECO (Sedana Legal Consultant) menghadirkan layanan konsultasi bisnis korporasi yang komprehensif dan terintegrasi. Berbasis di Jakarta Pusat, kami menyatukan keahlian di bidang perizinan usaha, keimigrasian, perpajakan, pertanahan, serta ketenagakerjaan untuk mendukung kebutuhan klien di seluruh Indonesia. #YouBetterWithUs",
+    "copyright": "© 2026 PT SELECO SWAKARYA NUSANTARA. Seluruh hak dilindungi undang-undang."
+  },
+  "siteMode": {
+    "status": "live",
+    "badgeText": "Pemberitahuan Pemeliharaan Website",
+    "title": "Website Kami Sedang Dalam Tahap Pemeliharaan",
+    "subtitle": "Sehubungan dengan proses pemeliharaan dan pembaruan sistem, beberapa informasi pada direktori layanan belum dapat diakses sementara waktu. Pelayanan konsultasi tetap berjalan melalui WhatsApp dan email resmi untuk memenuhi kebutuhan Anda.",
+    "estimatedDate": "Layanan Digital Segera Tersedia Kembali",
+    "whatsappText": "Hubungi Tim Konsultan"
+  },
+  "styles": {},
+  "hiddenSections": [
+    "team"
+  ],
+  "sectionOrder": {
+    "home": [
+      "hero",
+      "trust-stats",
+      "about",
+      "services",
+      "retainer",
+      "insights",
+      "faq",
+      "contact"
+    ]
+  }
+}

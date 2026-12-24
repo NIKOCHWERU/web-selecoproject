@@ -72,7 +72,7 @@ export default function AdminHeader({
       <div className="flex items-center gap-2 sm:gap-3">
         {/* Site Mode Switcher Pill */}
         {onToggleSiteMode && (
-          <div className="hidden sm:flex items-center gap-1.5 rounded-lg border border-border bg-card/60 p-1 text-xs">
+          <div data-tour="admin-header-mode" className="hidden sm:flex items-center gap-1.5 rounded-lg border border-border bg-card/60 p-1 text-xs">
             <span className="text-xs font-medium text-muted-foreground px-1.5 flex items-center gap-1">
               <span className={`size-1.5 rounded-full ${siteMode === 'live' ? 'bg-emerald-400' : 'bg-amber-400'}`} />
               Status:

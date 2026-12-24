@@ -18,6 +18,36 @@ import {
   Clock
 } from 'lucide-react';
 import { AdminUser } from '@/types/user';
+import AdminTour from './AdminTour';
+import type { Step } from 'react-joyride';
+
+const USERS_TOUR_STEPS: Step[] = [
+  {
+    target: 'body',
+    placement: 'center',
+    title: 'Panduan Kelola Pengguna Admin',
+    content:
+      'Atur akun administrator, editor, maupun penulis yang diizinkan mengakses Dashboard SELECO.',
+  },
+  {
+    target: '[data-tour="users-add-btn"]',
+    title: 'Tambah Admin Baru',
+    content:
+      'Klik tombol ini untuk membuat akun admin/editor baru beserta username, email, role, dan kata sandinya.',
+  },
+  {
+    target: '[data-tour="users-stats-cards"]',
+    title: 'Ringkasan Role Akun',
+    content:
+      'Pantau jumlah total pengguna, akun Superadmin, serta Editor & Penulis yang aktif.',
+  },
+  {
+    target: '[data-tour="users-table-card"]',
+    title: 'Daftar & Edit Akun Terdaftar',
+    content:
+      'Klik ikon edit untuk mengubah nama, role, atau kata sandi akun, dan ikon hapus untuk mencabut akses pengguna.',
+  },
+];
 
 interface UserManagementProps {
   currentUsername?: string;
@@ -227,17 +257,25 @@ export default function UserManagement({ currentUsername = 'admin' }: UserManage
             </p>
           </div>
 
-          <button
-            onClick={openAddModal}
-            className="px-5 py-3 bg-gradient-to-r from-[#d4a024] to-[#b88917] hover:brightness-110 text-slate-950 font-bold text-xs uppercase tracking-wide rounded-xl transition-all  flex items-center gap-2 shrink-0"
-          >
-            <UserPlus className="w-4 h-4" />
-            <span>Tambah Admin Baru</span>
-          </button>
+          <div className="flex flex-wrap items-center gap-2 shrink-0">
+            <AdminTour
+              tourKey="users"
+              steps={USERS_TOUR_STEPS}
+              triggerLabel="Panduan Pengguna"
+            />
+            <button
+              data-tour="users-add-btn"
+              onClick={openAddModal}
+              className="px-5 py-3 bg-gradient-to-r from-[#d4a024] to-[#b88917] hover:brightness-110 text-slate-950 font-bold text-xs uppercase tracking-wide rounded-xl transition-all  flex items-center gap-2 shrink-0"
+            >
+              <UserPlus className="w-4 h-4" />
+              <span>Tambah Admin Baru</span>
+            </button>
+          </div>
         </div>
 
         {/* User Stats */}
-        <div className="grid grid-cols-1 sm:grid-cols-3 gap-4">
+        <div data-tour="users-stats-cards" className="grid grid-cols-1 sm:grid-cols-3 gap-4">
           <div className="bg-slate-950 border border-slate-800 rounded-2xl p-4 flex items-center justify-between">
             <div>
               <span className="text-xs font-semibold text-slate-400 uppercase tracking-wide">Total Akun Admin</span>
@@ -274,7 +312,7 @@ export default function UserManagement({ currentUsername = 'admin' }: UserManage
         </div>
 
         {/* User Table Card */}
-        <div className="bg-slate-950 border border-slate-800 rounded-3xl overflow-hidden">
+        <div data-tour="users-table-card" className="bg-slate-950 border border-slate-800 rounded-3xl overflow-hidden">
           <div className="p-4 sm:p-5 border-b border-slate-800 flex items-center justify-between">
             <h3 className="font-serif-title text-base sm:text-lg font-bold text-white flex items-center gap-2">
               <Users className="w-4 h-4 text-amber-300" />

@@ -4,6 +4,29 @@ import React from 'react';
 import { FileSpreadsheet, X } from 'lucide-react';
 import { SiteContent } from '@/data/defaultSiteContent';
 import SiteContentExcelPanel from './SiteContentExcelPanel';
+import AdminTour from './AdminTour';
+import type { Step } from 'react-joyride';
+
+const MODAL_EXCEL_TOUR_STEPS: Step[] = [
+  {
+    target: '[data-tour="excel-download-template"]',
+    title: '1. Download Dulu Template Excel-nya',
+    content:
+      'Klik tombol ini untuk mengunduh template Excel berisi isi website sekarang di kolom Before. Edit perubahan Anda pada kolom After.',
+  },
+  {
+    target: '[data-tour="excel-upload-file"]',
+    title: '2. Import Excel yang Sudah Diedit',
+    content:
+      'Setelah file Excel selesai diedit, unggah di sini untuk mengecek pratinjau perubahan lalu simpan ke website.',
+  },
+  {
+    target: '[data-tour="excel-reset-initial"]',
+    title: '3. Kembalikan Seperti Awal',
+    content:
+      'Gunakan tombol ini kapan saja untuk memulihkan website ke desain awal sekarang.',
+  },
+];
 
 interface SiteContentExcelModalProps {
   open: boolean;
@@ -36,14 +59,23 @@ export default function SiteContentExcelModal({
             </div>
           </div>
 
-          <button
-            type="button"
-            onClick={onClose}
-            aria-label="Tutup modal"
-            className="p-1.5 rounded-lg text-slate-400 hover:text-slate-700 hover:bg-slate-200/60 cursor-pointer"
-          >
-            <X className="w-4 h-4" />
-          </button>
+          <div className="flex items-center gap-2">
+            <AdminTour
+              tourKey="import_web_modal"
+              steps={MODAL_EXCEL_TOUR_STEPS}
+              autoStart={false}
+              triggerLabel="Panduan"
+              triggerClassName="inline-flex items-center gap-1 px-2.5 py-1 rounded-lg border border-amber-300 bg-amber-50 hover:bg-amber-100 text-amber-800 text-xs font-semibold cursor-pointer"
+            />
+            <button
+              type="button"
+              onClick={onClose}
+              aria-label="Tutup modal"
+              className="p-1.5 rounded-lg text-slate-400 hover:text-slate-700 hover:bg-slate-200/60 cursor-pointer"
+            >
+              <X className="w-4 h-4" />
+            </button>
+          </div>
         </div>
 
         <div className="p-6 overflow-y-auto flex-1">

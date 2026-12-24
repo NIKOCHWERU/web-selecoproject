@@ -4,6 +4,7 @@ import path from 'path';
 import { verifyAdminRequest } from '@/lib/authService';
 import { getSiteContent, saveSiteContent } from '@/lib/contentService';
 import { getArticles, saveArticlesBatch } from '@/lib/articleService';
+import { defaultSiteContent } from '@/data/defaultSiteContent';
 import {
   exportSiteContentToExcelBuffer,
   parseSiteContentExcelBuffer,
@@ -12,6 +13,7 @@ import {
 export const dynamic = 'force-dynamic';
 
 const BACKUP_FILE_PATH = path.join(process.cwd(), 'src', 'data', 'siteContentBackup.json');
+const INITIAL_SNAPSHOT_PATH = path.join(process.cwd(), 'src', 'data', 'initialSiteContent.json');
 
 export async function GET(request: Request) {
   try {
@@ -24,8 +26,13 @@ export async function GET(request: Request) {
 
     const { searchParams } = new URL(request.url);
     if (searchParams.get('backupStatus') === 'true') {
+      const hasInitialSnapshot = fs.existsSync(INITIAL_SNAPSHOT_PATH);
       if (!fs.existsSync(BACKUP_FILE_PATH)) {
-        return NextResponse.json({ success: true, hasBackup: false });
+        return NextResponse.json({
+          success: true,
+          hasBackup: false,
+          hasInitialSnapshot,
+        });
       }
       try {
         const raw = JSON.parse(fs.readFileSync(BACKUP_FILE_PATH, 'utf8'));
@@ -34,9 +41,14 @@ export async function GET(request: Request) {
           hasBackup: Boolean(raw?.content),
           backupTimestamp: raw?.timestamp || null,
           backupChangeCount: raw?.changeCount || 0,
+          hasInitialSnapshot,
         });
       } catch {
-        return NextResponse.json({ success: true, hasBackup: false });
+        return NextResponse.json({
+          success: true,
+          hasBackup: false,
+          hasInitialSnapshot,
+        });
       }
     }
 
@@ -77,7 +89,7 @@ export async function POST(request: Request) {
 
     const contentType = request.headers.get('content-type') || '';
 
-    // Handle Undo Last Import
+    // Handle Undo Last Import or Reset to Initial Design
     if (contentType.includes('application/json')) {
       const body = await request.json();
       if (body?.action === 'undo') {
@@ -105,8 +117,42 @@ export async function POST(request: Request) {
 
         return NextResponse.json({
           success: true,
-          message: 'Konten website berhasil dikembalikan ke kondisi sebelum import terakhir.',
+          message: 'Konten website berhasil dikembalikan ke kondisi sebelum perubahan terakhir.',
           content: backup.content,
+        });
+      }
+
+      if (body?.action === 'resetToInitial') {
+        const currentContent = getSiteContent();
+        let initialContent = defaultSiteContent;
+        if (fs.existsSync(INITIAL_SNAPSHOT_PATH)) {
+          initialContent = JSON.parse(fs.readFileSync(INITIAL_SNAPSHOT_PATH, 'utf8'));
+        }
+
+        // Save pre-reset backup so admin can undo if clicked accidentally
+        const backupPayload = {
+          timestamp: new Date().toISOString(),
+          changeCount: 0,
+          content: currentContent,
+          articles: [],
+        };
+        fs.writeFileSync(BACKUP_FILE_PATH, JSON.stringify(backupPayload, null, 2), 'utf8');
+
+        const savedOk = saveSiteContent(initialContent);
+        if (!savedOk) {
+          return NextResponse.json(
+            { success: false, error: 'Gagal memulihkan konten awal ke server.' },
+            { status: 500 }
+          );
+        }
+
+        return NextResponse.json({
+          success: true,
+          message: 'Seluruh isi website berhasil dikembalikan seperti desain awal!',
+          content: initialContent,
+          hasBackup: true,
+          backupTimestamp: backupPayload.timestamp,
+          backupChangeCount: 0,
         });
       }
 

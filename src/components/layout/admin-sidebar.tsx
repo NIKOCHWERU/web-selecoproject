@@ -103,7 +103,7 @@ export default function AdminSidebar({
 
       {/* Main Navigation */}
       <SidebarContent>
-        <SidebarGroup>
+        <SidebarGroup data-tour="admin-sidebar-nav">
           <SidebarGroupLabel>Menu Admin</SidebarGroupLabel>
           <SidebarMenu>
             {mainNav.map((item) => {

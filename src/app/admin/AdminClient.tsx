@@ -20,6 +20,54 @@ import { Tabs, TabsList, TabsTrigger, TabsContent } from '@/components/ui/tabs';
 import { Icons } from '@/components/icons';
 import { FileSpreadsheet } from 'lucide-react';
 import SiteContentExcelModal from '@/components/admin/SiteContentExcelModal';
+import AdminTour from '@/components/admin/AdminTour';
+import type { Step } from 'react-joyride';
+
+const HUB_TOUR_STEPS: Step[] = [
+  {
+    target: 'body',
+    placement: 'center',
+    title: 'Selamat Datang di Dashboard Admin SELECO',
+    content:
+      'Ini adalah pusat kendali website dan artikel SELECO. Mari ikuti panduan singkat seluruh fitur agar pengelolaan konten website mudah dilakukan tanpa perlu coding.',
+  },
+  {
+    target: '[data-tour="admin-header-mode"]',
+    title: 'Status Website (Mode Dev / Live)',
+    content:
+      'Gunakan tombol ini untuk mengganti status akses website: Mode Dev (pengunjung melihat halaman pemeliharaan) atau Live (Online untuk publik).',
+  },
+  {
+    target: '[data-tour="hub-status-card"]',
+    title: 'Ringkasan Status & Artikel',
+    content:
+      'Pantau status akses publik dan jumlah artikel yang sudah terbit maupun masih draft langsung dari kartu ringkasan di atas.',
+  },
+  {
+    target: '[data-tour="hub-module-import-web"]',
+    title: '1. Import & Export Isi Web (Excel)',
+    content:
+      'Untuk mengubah teks, gambar, video, kontak, maupun SEO website: buka Import Isi Web, download dulu template Excel-nya, edit kolom After di Excel, lalu import kembali file yang sudah Anda ubah.',
+  },
+  {
+    target: '[data-tour="hub-popup-excel"]',
+    title: 'Popup Cepat Export / Import',
+    content:
+      'Anda juga dapat langsung mengunduh template Excel, melihat pratinjau perubahan, atau menekan "Kembalikan Seperti Awal" dari popup cepat ini.',
+  },
+  {
+    target: '[data-tour="hub-module-articles"]',
+    title: '2. Dashboard Artikel & Portal Berita',
+    content:
+      'Kelola ratusan artikel regulasi & insight SELECO, import massal dari Excel/Google Docs, serta tulis artikel baru di menu ini.',
+  },
+  {
+    target: '[data-tour="admin-sidebar-nav"]',
+    title: 'Navigasi Cepat Semua Fitur',
+    content:
+      'Gunakan menu samping kiri untuk berpindah antara Dashboard Utama, Import Isi Web, Kelola Artikel, dan Kelola Pengguna kapan saja.',
+  },
+];
 
 export default function AdminClient() {
   const [articleCount, setArticleCount] = useState<number>(0);
@@ -75,7 +123,8 @@ export default function AdminClient() {
           title="Dashboard Utama"
           description="Pusat kendali pengaturan tampilan website dan publikasi artikel berita SELECO."
           action={
-            <div className="flex items-center gap-2">
+            <div className="flex flex-wrap items-center gap-2">
+              <AdminTour tourKey="hub" steps={HUB_TOUR_STEPS} triggerLabel="Panduan Dashboard" />
               <Button variant="outline" size="sm" asChild>
                 <Link href="/" target="_blank">
                   <Icons.externalLink className="size-3.5 text-[#dfa82e] mr-1.5" />
@@ -93,7 +142,7 @@ export default function AdminClient() {
         />
 
         {/* METRIC CARDS */}
-        <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-4">
+        <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-4" data-tour="hub-status-card">
           {/* Card 1: Site Status */}
           <Card>
             <CardHeader>
@@ -208,7 +257,7 @@ export default function AdminClient() {
           <TabsContent value="modules" className="space-y-6">
             <div className="grid grid-cols-1 gap-6 lg:grid-cols-2">
               {/* MODUL 1: IMPORT & EXPORT ISI WEB (EXCEL) */}
-              <Card className="flex flex-col justify-between hover:border-emerald-500/50 transition-all">
+              <Card data-tour="hub-module-import-web" className="flex flex-col justify-between hover:border-emerald-500/50 transition-all">
                 <CardHeader>
                   <div className="flex items-center justify-between mb-2">
                     <div className="flex size-10 items-center justify-center rounded-xl bg-emerald-500/10 border border-emerald-500/30 text-emerald-400">
@@ -250,6 +299,7 @@ export default function AdminClient() {
                   </Button>
                   <Button
                     type="button"
+                    data-tour="hub-popup-excel"
                     variant="outline"
                     onClick={() => setExcelModalOpen(true)}
                     className="border-emerald-500/40 text-emerald-300 hover:bg-emerald-500/10"
@@ -261,7 +311,7 @@ export default function AdminClient() {
               </Card>
 
               {/* MODUL 2: DASHBOARD ARTIKEL */}
-              <Card className="flex flex-col justify-between hover:border-emerald-500/50 transition-all">
+              <Card data-tour="hub-module-articles" className="flex flex-col justify-between hover:border-emerald-500/50 transition-all">
                 <CardHeader>
                   <div className="flex items-center justify-between mb-2">
                     <div className="flex size-10 items-center justify-center rounded-xl bg-emerald-500/10 border border-emerald-500/30 text-emerald-400">

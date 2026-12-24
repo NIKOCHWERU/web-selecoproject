@@ -52,6 +52,42 @@ import {
   Save,
   Eye,
 } from 'lucide-react';
+import AdminTour from '@/components/admin/AdminTour';
+import type { Step } from 'react-joyride';
+
+const ARTICLES_TOUR_STEPS: Step[] = [
+  {
+    target: 'body',
+    placement: 'center',
+    title: 'Panduan Dashboard Artikel & Portal Berita',
+    content:
+      'Di halaman ini Anda dapat menulis artikel baru, melakukan import massal dari Excel & Google Docs, mengekspor data artikel ke Excel, serta mengatur status terbit.',
+  },
+  {
+    target: '[data-tour="articles-export-excel"]',
+    title: 'Export Excel Artikel',
+    content:
+      'Unduh seluruh artikel yang ada ke dalam format Excel (.xlsx) untuk cadangan atau pengeditan.',
+  },
+  {
+    target: '[data-tour="articles-import-excel"]',
+    title: 'Import Excel / Tabel & Google Docs',
+    content:
+      'Unggah file Excel atau tempel tabel beserta link Google Docs untuk mengimpor artikel secara otomatis lengkap dengan isi & gambar sampul.',
+  },
+  {
+    target: '[data-tour="articles-create-new"]',
+    title: 'Tulis Artikel Baru',
+    content:
+      'Buka editor blok Gutenberg untuk menulis satu artikel secara manual lengkap dengan pengaturan SEO.',
+  },
+  {
+    target: '[data-tour="articles-filter-bar"]',
+    title: 'Cari, Filter Kategori & Status',
+    content:
+      'Gunakan kotak pencarian, filter kategori 5 pilar, status Terbit/Draft, serta pengubah tampilan Tabel atau Grid kartu.',
+  },
+];
 
 export default function ArticleDashboard() {
   const [articles, setArticles] = useState<Article[]>([]);
@@ -516,6 +552,11 @@ export default function ArticleDashboard() {
         description="Kelola artikel regulasi, import/export Excel (.xlsx), dan ambil isi artikel langsung dari Google Docs."
         action={
           <div className="flex flex-wrap items-center gap-2">
+            <AdminTour
+              tourKey="articles"
+              steps={ARTICLES_TOUR_STEPS}
+              triggerLabel="Panduan Artikel"
+            />
             {canUndoImport.canUndo && (
               <Button
                 variant="outline"
@@ -528,11 +569,17 @@ export default function ArticleDashboard() {
                 <span>{isUndoingImport ? 'Membatalkan...' : 'Undo Import Terakhir'}</span>
               </Button>
             )}
-            <Button variant="outline" size="sm" onClick={handleExportExcel}>
+            <Button
+              data-tour="articles-export-excel"
+              variant="outline"
+              size="sm"
+              onClick={handleExportExcel}
+            >
               <Download className="size-4 mr-1.5 text-emerald-400" />
               <span>Export Excel (.xlsx)</span>
             </Button>
             <Button
+              data-tour="articles-import-excel"
               variant="outline"
               size="sm"
               onClick={() => {
@@ -545,7 +592,7 @@ export default function ArticleDashboard() {
               <FileSpreadsheet className="size-4 mr-1.5 text-[#dfa82e]" />
               <span>Import Excel / Tabel</span>
             </Button>
-            <Button onClick={handleCreateNew} size="sm">
+            <Button data-tour="articles-create-new" onClick={handleCreateNew} size="sm">
               <Icons.add className="size-4 mr-1.5" />
               <span>Tulis Artikel Baru</span>
             </Button>
@@ -651,7 +698,7 @@ export default function ArticleDashboard() {
       </div>
 
       {/* FILTER & TOOLBAR (Matching next-shadcn-dashboard-starter DataTableToolbar) */}
-      <Card className="p-4">
+      <Card data-tour="articles-filter-bar" className="p-4">
         <div className="flex flex-col gap-3 lg:flex-row lg:items-center lg:justify-between">
           {/* Search Input */}
           <div className="relative w-full lg:w-80">
