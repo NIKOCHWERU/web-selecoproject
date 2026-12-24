@@ -1,3 +1,81 @@
+export interface HeroSettings {
+  textAlign?: 'left' | 'center' | 'right';
+  backgroundType?: 'video' | 'image' | 'solid' | 'gradient';
+  bgImagePosition?: string;
+  bgImageSize?: 'cover' | 'contain' | 'auto';
+  videoAutoplay?: boolean;
+  videoMuted?: boolean;
+  videoLoop?: boolean;
+  videoControls?: boolean;
+  videoPoster?: string;
+  videoObjectFit?: 'cover' | 'contain' | 'fill';
+  videoPosition?: string;
+  solidColor?: string;
+  gradientFrom?: string;
+  gradientTo?: string;
+  gradientDirection?: 'to bottom' | 'to right' | 'to bottom right' | 'to top right';
+  overlayColor?: string;
+  overlayOpacity?: number; // 0 - 95 (%)
+  heroHeight?: 'auto' | '75vh' | '85vh' | '100vh';
+  minHeight?: string;
+  horizontalAlign?: 'left' | 'center' | 'right';
+  verticalAlign?: 'top' | 'center' | 'bottom';
+  containerWidth?: 'max-w-4xl' | 'max-w-5xl' | 'max-w-6xl' | 'max-w-7xl' | 'max-w-full';
+  paddingTop?: string;
+  paddingBottom?: string;
+  marginTop?: string;
+  marginBottom?: string;
+  headingColor?: string;
+  accentColor?: string;
+  descriptionColor?: string;
+  headingSize?: string;
+  descriptionSize?: string;
+  primaryButtonBg?: string;
+  primaryButtonTextColor?: string;
+  secondaryButtonBorderColor?: string;
+  secondaryButtonTextColor?: string;
+  buttonRadius?: string;
+}
+
+export const defaultHeroSettings: Required<HeroSettings> = {
+  textAlign: 'left',
+  backgroundType: 'video',
+  bgImagePosition: 'center center',
+  bgImageSize: 'cover',
+  videoAutoplay: true,
+  videoMuted: true,
+  videoLoop: true,
+  videoControls: false,
+  videoPoster: '',
+  videoObjectFit: 'cover',
+  videoPosition: 'center center',
+  solidColor: '#0a1420',
+  gradientFrom: '#0a1420',
+  gradientTo: '#142740',
+  gradientDirection: 'to bottom right',
+  overlayColor: '#0a1420',
+  overlayOpacity: 75,
+  heroHeight: '100vh',
+  minHeight: '620px',
+  horizontalAlign: 'left',
+  verticalAlign: 'center',
+  containerWidth: 'max-w-5xl',
+  paddingTop: '96px',
+  paddingBottom: '56px',
+  marginTop: '0px',
+  marginBottom: '0px',
+  headingColor: '#ffffff',
+  accentColor: '#dfa82e',
+  descriptionColor: '#e2e8f0',
+  headingSize: '',
+  descriptionSize: '',
+  primaryButtonBg: '#dfa82e',
+  primaryButtonTextColor: '#0a1420',
+  secondaryButtonBorderColor: 'rgba(255, 255, 255, 0.8)',
+  secondaryButtonTextColor: '#ffffff',
+  buttonRadius: '6px',
+};
+
 export interface SiteContent {
   global: {
     brandName: string;
@@ -40,6 +118,7 @@ export interface SiteContent {
     stat1Label: string;
     stat2Number: string;
     stat2Label: string;
+    settings?: HeroSettings;
   };
   about: {
     badge: string;
@@ -258,6 +337,7 @@ export const defaultSiteContent: SiteContent = {
     stat1Label: "Tahun Pengalaman",
     stat2Number: "445+",
     stat2Label: "Cakupan Layanan",
+    settings: { ...defaultHeroSettings },
   },
   about: {
     badge: "Tentang SELECO",

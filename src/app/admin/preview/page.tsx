@@ -61,8 +61,10 @@ function PreviewContent() {
   const searchParams = useSearchParams();
   const initialPage = (searchParams.get('page') as PreviewPageId) || 'home';
   const isCleanMode = searchParams.get('clean') === '1';
+  const isVisualCms = searchParams.get('mode') === 'visual_cms';
   const [currentPage, setCurrentPage] = useState<PreviewPageId>(initialPage);
   const [isEditMode, setIsEditMode] = useState<boolean>(false);
+  const [visualPreviewOnly, setVisualPreviewOnly] = useState<boolean>(false);
   const [selectedSectionId, setSelectedSectionId] = useState<string | null>(null);
 
   useEffect(() => {
@@ -70,7 +72,8 @@ function PreviewContent() {
     if (pageParam) {
       setCurrentPage(pageParam);
     }
-    if (isCleanMode) {
+    if (isCleanMode || isVisualCms) {
+      sessionStorage.removeItem('seleco_editor_mode');
       setIsEditMode(false);
       return;
     }
@@ -79,7 +82,7 @@ function PreviewContent() {
       sessionStorage.setItem('seleco_editor_mode', 'click_to_edit');
       setIsEditMode(true);
     }
-  }, [searchParams, isCleanMode]);
+  }, [searchParams, isCleanMode, isVisualCms]);
 
   const currentPageRef = useRef<PreviewPageId>(initialPage);
 
@@ -95,7 +98,7 @@ function PreviewContent() {
         const parsed = JSON.parse(cached);
         setContent(parsed);
       }
-      const mode = isCleanMode ? null : sessionStorage.getItem('seleco_editor_mode');
+      const mode = isCleanMode || isVisualCms ? null : sessionStorage.getItem('seleco_editor_mode');
       setIsEditMode(mode === 'click_to_edit');
     } catch (e) {
       console.error('Failed to read cached content:', e);
@@ -115,6 +118,9 @@ function PreviewContent() {
       }
       if (event.data?.type === 'SET_EDITOR_MODE') {
         setIsEditMode(event.data.mode === 'click_to_edit');
+      }
+      if (event.data?.type === 'SET_VISUAL_PREVIEW_MODE') {
+        setVisualPreviewOnly(Boolean(event.data.preview));
       }
       if (event.data?.type === 'SET_SELECTED_SECTION') {
         setSelectedSectionId(event.data.sectionId);
@@ -472,6 +478,103 @@ function PreviewContent() {
     window.parent.postMessage({ type: 'SECTION_SELECTED', sectionId: secId }, '*');
   };
 
+  const handleVisualSectionClick = (
+    e: React.MouseEvent,
+    secId: string,
+    secLabel?: string
+  ) => {
+    if (!isVisualCms || visualPreviewOnly) return;
+
+    const target = e.target as HTMLElement;
+    const anchorOrButton = target.closest('a, button');
+    if (anchorOrButton) {
+      e.preventDefault();
+    }
+    e.stopPropagation();
+
+    setSelectedSectionId(secId);
+
+    if (secId === 'hero') {
+      window.parent.postMessage(
+        {
+          type: 'CMS_ELEMENT_SELECTED',
+          element: {
+            sectionId: 'hero',
+            elementType: 'hero',
+            label: 'Hero Banner Utama',
+          },
+        },
+        '*'
+      );
+      return;
+    }
+
+    if (secId === 'navbar') {
+      window.parent.postMessage(
+        {
+          type: 'CMS_ELEMENT_SELECTED',
+          element: {
+            sectionId: 'navbar',
+            elementType: 'navbar',
+            label: 'Menu Navigasi Atas',
+          },
+        },
+        '*'
+      );
+      return;
+    }
+
+    if (secId === 'footer') {
+      window.parent.postMessage(
+        {
+          type: 'CMS_ELEMENT_SELECTED',
+          element: {
+            sectionId: 'footer',
+            elementType: 'footer',
+            label: 'Footer Website',
+          },
+        },
+        '*'
+      );
+      return;
+    }
+
+    const fieldEl = target.closest('[data-field-path]') as HTMLElement | null;
+    if (fieldEl) {
+      const fieldPath = fieldEl.getAttribute('data-field-path') || undefined;
+      const linkPath = fieldEl.getAttribute('data-link-path') || undefined;
+      const elLabel = fieldEl.getAttribute('data-element-label') || secLabel || 'Elemen Halaman';
+      const elType = (fieldEl.getAttribute('data-element-type') as any) || 'heading';
+
+      window.parent.postMessage(
+        {
+          type: 'CMS_ELEMENT_SELECTED',
+          element: {
+            sectionId: secId,
+            elementType: elType,
+            label: elLabel,
+            fieldPath,
+            linkPath,
+          },
+        },
+        '*'
+      );
+      return;
+    }
+
+    window.parent.postMessage(
+      {
+        type: 'CMS_ELEMENT_SELECTED',
+        element: {
+          sectionId: secId,
+          elementType: 'section',
+          label: secLabel || getSectionTitle(secId),
+        },
+      },
+      '*'
+    );
+  };
+
   return (
     <div className="w-full bg-white text-slate-900 overflow-x-hidden min-h-screen flex flex-col justify-between">
       {/* Website Global Navbar (dihilangkan saat clean snapshot untuk GrapesJS) */}
@@ -479,12 +582,24 @@ function PreviewContent() {
         <div
           id="canva-wrapper-navbar"
           onClickCapture={(e) => {
+            if (isVisualCms) {
+              handleVisualSectionClick(e, 'navbar', 'Menu Navigasi Atas');
+              return;
+            }
             if (!isEditMode) return;
             const target = e.target as HTMLElement;
             if (target.closest('[data-canva-action]')) return;
             handleSelectSection('navbar');
           }}
-          className={`relative ${isEditMode && selectedSectionId === 'navbar' ? 'ring-2 ring-[#dfa82e] z-50' : ''}`}
+          className={`relative ${
+            isVisualCms && !visualPreviewOnly ? 'cursor-pointer hover:ring-2 hover:ring-inset hover:ring-blue-500/50' : ''
+          } ${
+            isVisualCms && !visualPreviewOnly && selectedSectionId === 'navbar'
+              ? 'ring-2 ring-inset ring-blue-600 z-50'
+              : isEditMode && selectedSectionId === 'navbar'
+              ? 'ring-2 ring-[#dfa82e] z-50'
+              : ''
+          }`}
         >
           <Navbar />
         </div>
@@ -507,19 +622,32 @@ function PreviewContent() {
                   key={secId} 
                   id={`canva-wrapper-${secId}`} 
                   onClickCapture={(e) => {
+                    if (isVisualCms) {
+                      handleVisualSectionClick(e, secId, secName);
+                      return;
+                    }
                     if (!isEditMode) return;
                     const target = e.target as HTMLElement;
                     if (target.closest('[data-canva-action]')) return;
                     handleSelectSection(secId);
                   }}
                   className={`relative group/canvasection transition-all ${
-                    isEditMode ? 'cursor-pointer' : ''
+                    isEditMode || (isVisualCms && !visualPreviewOnly) ? 'cursor-pointer' : ''
                   } ${
-                    isSelected && isEditMode
+                    isVisualCms && !visualPreviewOnly
+                      ? isSelected
+                        ? 'ring-2 ring-inset ring-blue-600 z-10'
+                        : 'hover:ring-2 hover:ring-inset hover:ring-blue-400/60'
+                      : isSelected && isEditMode
                       ? 'ring-2 ring-[#dfa82e] z-10'
                       : ''
                   }`}
                 >
+                  {isVisualCms && !visualPreviewOnly && isSelected && (
+                    <div className="absolute top-2 left-2 z-40 px-2.5 py-1 rounded-md bg-blue-600 text-white text-[11px] font-semibold shadow-md pointer-events-none">
+                      {secName}
+                    </div>
+                  )}
                   {/* Clean Section Control Bar (Hanya Tampil Saat Mode Editor) */}
                   {isEditMode && (
                     <div 
@@ -902,12 +1030,24 @@ function PreviewContent() {
         <div
           id="canva-wrapper-footer"
           onClickCapture={(e) => {
+            if (isVisualCms) {
+              handleVisualSectionClick(e, 'footer', 'Footer Website');
+              return;
+            }
             if (!isEditMode) return;
             const target = e.target as HTMLElement;
             if (target.closest('[data-canva-action]')) return;
             handleSelectSection('footer');
           }}
-          className={`relative ${isEditMode && selectedSectionId === 'footer' ? 'ring-2 ring-[#dfa82e] z-20' : ''}`}
+          className={`relative ${
+            isVisualCms && !visualPreviewOnly ? 'cursor-pointer hover:ring-2 hover:ring-inset hover:ring-blue-500/50' : ''
+          } ${
+            isVisualCms && !visualPreviewOnly && selectedSectionId === 'footer'
+              ? 'ring-2 ring-inset ring-blue-600 z-20'
+              : isEditMode && selectedSectionId === 'footer'
+              ? 'ring-2 ring-[#dfa82e] z-20'
+              : ''
+          }`}
         >
           <Footer />
         </div>

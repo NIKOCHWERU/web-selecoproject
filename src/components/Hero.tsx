@@ -4,7 +4,28 @@ import { useState, useEffect } from 'react';
 import Link from 'next/link';
 import { ArrowRight } from 'lucide-react';
 import { useContent } from '@/context/ContentContext';
+import { defaultHeroSettings, defaultSiteContent } from '@/data/defaultSiteContent';
 import { EditableText, EditableSection } from './EditableElement';
+
+const CONTAINER_WIDTH_CLASSES: Record<string, string> = {
+  'max-w-4xl': 'max-w-4xl',
+  'max-w-5xl': 'max-w-5xl',
+  'max-w-6xl': 'max-w-6xl',
+  'max-w-7xl': 'max-w-7xl',
+  'max-w-full': 'max-w-full',
+};
+
+const VERTICAL_ALIGN_CLASSES: Record<string, string> = {
+  top: 'items-start',
+  center: 'items-center',
+  bottom: 'items-end',
+};
+
+const TEXT_ALIGN_CLASSES: Record<string, string> = {
+  left: 'text-left',
+  center: 'text-center',
+  right: 'text-right',
+};
 
 export default function Hero() {
   const { content } = useContent();
@@ -12,6 +33,11 @@ export default function Hero() {
   const hero = content?.hero;
   const global = content?.global;
   const totalServices = global?.totalServices || '445+';
+
+  const settings = {
+    ...defaultHeroSettings,
+    ...(hero?.settings || {}),
+  };
 
   useEffect(() => {
     const checkMode = () => {
@@ -29,32 +55,124 @@ export default function Hero() {
     return () => window.removeEventListener('message', handleMessage);
   }, []);
 
+  const bgType = settings.backgroundType || 'video';
+  const resolvedVideo =
+    hero?.bgVideo !== undefined ? hero.bgVideo : defaultSiteContent.hero.bgVideo || '/bg_hero.mp4';
+  const resolvedImage =
+    hero?.bgImage !== undefined ? hero.bgImage : defaultSiteContent.hero.bgImage;
+
+  const containerWidthClass =
+    CONTAINER_WIDTH_CLASSES[settings.containerWidth || 'max-w-5xl'] || 'max-w-5xl';
+  const verticalAlignClass =
+    VERTICAL_ALIGN_CLASSES[settings.verticalAlign || 'center'] || 'items-center';
+  const textAlign = settings.textAlign || 'left';
+  const textAlignClass = TEXT_ALIGN_CLASSES[textAlign] || 'text-left';
+
+  const ctaJustifyClass =
+    textAlign === 'center'
+      ? 'justify-center'
+      : textAlign === 'right'
+      ? 'justify-end'
+      : 'justify-start';
+
+  const horizontalMarginClass =
+    settings.horizontalAlign === 'left'
+      ? 'mr-auto'
+      : settings.horizontalAlign === 'right'
+      ? 'ml-auto'
+      : 'mx-auto';
+
+  const sectionBackgroundStyle: React.CSSProperties = {
+    backgroundColor:
+      bgType === 'solid'
+        ? settings.solidColor || '#0a1420'
+        : '#0a1420',
+    backgroundImage:
+      bgType === 'gradient'
+        ? `linear-gradient(${settings.gradientDirection || 'to bottom right'}, ${
+            settings.gradientFrom || '#0a1420'
+          }, ${settings.gradientTo || '#142740'})`
+        : undefined,
+    minHeight:
+      settings.heroHeight && settings.heroHeight !== 'auto'
+        ? settings.heroHeight
+        : settings.minHeight || '560px',
+    marginTop: settings.marginTop || '0px',
+    marginBottom: settings.marginBottom || '0px',
+  };
+
+  const overlayOpacityDecimal =
+    typeof settings.overlayOpacity === 'number'
+      ? Math.max(0, Math.min(100, settings.overlayOpacity)) / 100
+      : 0.75;
+
   return (
     <EditableSection
       id="hero"
       name="Hero Banner Section"
-      className="relative overflow-hidden min-h-screen flex items-center bg-[#0a1420] text-white"
+      className={`relative overflow-hidden flex ${verticalAlignClass} text-white`}
+      style={sectionBackgroundStyle}
     >
-      {/* Keep SELECO Hero Background Video & Legal Poster */}
-      <div className="absolute inset-0 w-full h-full overflow-hidden pointer-events-none">
-        <video
-          key={hero?.bgVideo || '/bg_hero.mp4'}
-          autoPlay
-          loop
-          muted
-          playsInline
-          preload="auto"
-          className="absolute top-0 left-0 w-full h-full object-cover"
-        >
-          <source src={hero?.bgVideo || '/bg_hero.mp4'} type="video/mp4" />
-          <source src="/bg_hero.mp4" type="video/mp4" />
-        </video>
-        <div className="absolute inset-0 bg-[#0a1420]/75" />
+      {/* Background Media Layer */}
+      <div
+        className={`absolute inset-0 w-full h-full overflow-hidden ${
+          bgType === 'video' && settings.videoControls ? 'pointer-events-auto' : 'pointer-events-none'
+        }`}
+      >
+        {bgType === 'video' && resolvedVideo ? (
+          <video
+            key={`${resolvedVideo}-${settings.videoAutoplay}-${settings.videoMuted}-${settings.videoLoop}-${settings.videoControls}`}
+            autoPlay={settings.videoAutoplay !== false}
+            loop={settings.videoLoop !== false}
+            muted={settings.videoMuted !== false}
+            controls={Boolean(settings.videoControls)}
+            poster={settings.videoPoster || undefined}
+            playsInline
+            preload="auto"
+            className="absolute top-0 left-0 w-full h-full"
+            style={{
+              objectFit: settings.videoObjectFit || 'cover',
+              objectPosition: settings.videoPosition || 'center center',
+            }}
+          >
+            <source src={resolvedVideo} type="video/mp4" />
+          </video>
+        ) : null}
+
+        {bgType === 'image' && resolvedImage ? (
+          <img
+            src={resolvedImage}
+            alt={hero?.headlinePart1 || 'SELECO Hero Background'}
+            className="absolute top-0 left-0 w-full h-full"
+            style={{
+              objectFit: settings.bgImageSize === 'contain' ? 'contain' : 'cover',
+              objectPosition: settings.bgImagePosition || 'center center',
+            }}
+          />
+        ) : null}
+
+        {/* Readability Overlay */}
+        <div
+          className="absolute inset-0 pointer-events-none transition-colors"
+          style={{
+            backgroundColor: settings.overlayColor || '#0a1420',
+            opacity: overlayOpacityDecimal,
+          }}
+        />
       </div>
 
-      {/* Exact Web NH Hero Content Structure (Refined Proportions) */}
-      <div className="container mx-auto px-4 max-w-5xl relative z-10 pt-24 pb-14">
-        <span className="inline-block px-3.5 py-1 rounded-full bg-[#dfa82e]/20 border border-[#dfa82e]/40 text-[#dfa82e] text-[11px] font-bold uppercase tracking-widest mb-4">
+      {/* Hero Foreground Content */}
+      <div
+        className={`container ${horizontalMarginClass} px-4 ${containerWidthClass} ${textAlignClass} relative z-10`}
+        style={{
+          paddingTop: settings.paddingTop || '96px',
+          paddingBottom: settings.paddingBottom || '56px',
+        }}
+      >
+        <span
+          data-cms-element="badge"
+          className="inline-block px-3.5 py-1 rounded-full bg-[#dfa82e]/20 border border-[#dfa82e]/40 text-[#dfa82e] text-[11px] font-bold uppercase tracking-widest mb-4"
+        >
           <EditableText
             fieldPath="hero.topBadge"
             fallback="Satu Mitra untuk Beragam Kebutuhan Profesional"
@@ -62,13 +180,22 @@ export default function Hero() {
           />
         </span>
 
-        <h1 className="text-2xl sm:text-3xl md:text-4xl lg:text-[2.75rem] font-bold mb-4 leading-[1.18] tracking-tight uppercase font-sans text-white max-w-4xl">
+        <h1
+          data-cms-element="heading"
+          className={`text-2xl sm:text-3xl md:text-4xl lg:text-[2.75rem] font-bold mb-4 leading-[1.18] tracking-tight uppercase font-sans max-w-4xl ${
+            textAlign === 'center' ? 'mx-auto' : textAlign === 'right' ? 'ml-auto' : ''
+          }`}
+          style={{
+            color: settings.headingColor || '#ffffff',
+            fontSize: settings.headingSize || undefined,
+          }}
+        >
           <EditableText
             fieldPath="hero.headlinePart1"
             fallback="Solusi Terintegrasi untuk Mendukung Kebutuhan Hukum dan Bisnis Anda"
             label="Judul Bagian 1"
           />{' '}
-          <span className="text-[#dfa82e]">
+          <span style={{ color: settings.accentColor || '#dfa82e' }}>
             <EditableText
               fieldPath="hero.headlineItalic"
               fallback="di Seluruh Indonesia"
@@ -77,7 +204,20 @@ export default function Hero() {
           </span>
         </h1>
 
-        <p className="text-sm md:text-[15px] mb-7 max-w-2xl leading-relaxed text-slate-200 border-l-4 border-[#dfa82e] pl-4 font-normal">
+        <p
+          data-cms-element="description"
+          className={`text-sm md:text-[15px] mb-7 max-w-2xl leading-relaxed font-normal ${
+            textAlign === 'center'
+              ? 'mx-auto'
+              : textAlign === 'right'
+              ? 'ml-auto border-r-4 pr-4 border-[#dfa82e]'
+              : 'border-l-4 pl-4 border-[#dfa82e]'
+          }`}
+          style={{
+            color: settings.descriptionColor || '#e2e8f0',
+            fontSize: settings.descriptionSize || undefined,
+          }}
+        >
           {isEditMode ? (
             <EditableText
               fieldPath="hero.subheadline"
@@ -93,7 +233,11 @@ export default function Hero() {
               .split(/(#YouBetterWithUs)/g)
               .map((part: string, i: number) =>
                 part === '#YouBetterWithUs' ? (
-                  <span key={i} className="text-[#dfa82e] font-bold tracking-wide">
+                  <span
+                    key={i}
+                    className="font-bold tracking-wide"
+                    style={{ color: settings.accentColor || '#dfa82e' }}
+                  >
                     {part}
                   </span>
                 ) : (
@@ -103,16 +247,22 @@ export default function Hero() {
           )}
         </p>
 
-        <div className="flex flex-wrap items-center gap-3">
+        <div className={`flex flex-wrap items-center gap-3 ${ctaJustifyClass}`}>
           <Link
             href={hero?.ctaButton1Link || '/layanan'}
+            data-cms-element="button"
             onClick={(e) => {
               if (isEditMode) {
                 e.preventDefault();
                 e.stopPropagation();
               }
             }}
-            className="inline-flex items-center gap-2 bg-[#dfa82e] text-[#0a1420] px-6 py-3.5 rounded font-bold uppercase tracking-widest text-xs hover:bg-white transition-all shadow-xl"
+            className="inline-flex items-center gap-2 px-6 py-3.5 font-bold uppercase tracking-widest text-xs hover:brightness-110 transition-all shadow-xl"
+            style={{
+              backgroundColor: settings.primaryButtonBg || '#dfa82e',
+              color: settings.primaryButtonTextColor || '#0a1420',
+              borderRadius: settings.buttonRadius || '6px',
+            }}
           >
             <EditableText
               fieldPath="hero.ctaButton1Text"
@@ -126,13 +276,19 @@ export default function Hero() {
 
           <Link
             href={hero?.ctaButton2Link || '/kontak'}
+            data-cms-element="button"
             onClick={(e) => {
               if (isEditMode) {
                 e.preventDefault();
                 e.stopPropagation();
               }
             }}
-            className="inline-flex items-center gap-2 border border-white/80 text-white px-6 py-3.5 rounded font-bold uppercase tracking-widest text-xs hover:bg-white hover:text-[#0a1420] transition-all"
+            className="inline-flex items-center gap-2 border px-6 py-3.5 font-bold uppercase tracking-widest text-xs hover:bg-white/10 transition-all"
+            style={{
+              borderColor: settings.secondaryButtonBorderColor || 'rgba(255, 255, 255, 0.8)',
+              color: settings.secondaryButtonTextColor || '#ffffff',
+              borderRadius: settings.buttonRadius || '6px',
+            }}
           >
             <EditableText
               fieldPath="hero.ctaButton2Text"
@@ -145,7 +301,9 @@ export default function Hero() {
         </div>
 
         {/* 5 Pillar Strip */}
-        <div className="mt-10 pt-6 border-t border-white/15 flex flex-wrap gap-x-6 gap-y-2 text-xs text-slate-200">
+        <div
+          className={`mt-10 pt-6 border-t border-white/15 flex flex-wrap gap-x-6 gap-y-2 text-xs text-slate-200 ${ctaJustifyClass}`}
+        >
           {(
             hero?.featurePills || [
               'Perizinan Usaha & Legalitas',
@@ -156,7 +314,9 @@ export default function Hero() {
             ]
           ).map((pill, idx) => (
             <span key={idx} className="inline-flex items-center gap-2 font-medium">
-              <span className="text-[#dfa82e] font-bold">0{idx + 1}</span>
+              <span className="font-bold" style={{ color: settings.accentColor || '#dfa82e' }}>
+                0{idx + 1}
+              </span>
               <EditableText
                 fieldPath={`hero.featurePills.${idx}`}
                 fallback={pill}

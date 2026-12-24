@@ -268,7 +268,11 @@ export function EditableText({
   if (!isEditMode) {
     return (
       <Component 
-        className={className} 
+        className={className}
+        data-field-path={fieldPath}
+        data-link-path={linkPath || undefined}
+        data-element-label={label || undefined}
+        data-element-type={Component === 'h1' || Component === 'h2' || Component === 'h3' || Component === 'h4' ? 'heading' : linkPath ? 'button' : 'heading'}
         style={{
           ...(isBlock ? { display: 'block', width: '100%' } : {}),
           ...appliedStyle,
@@ -845,7 +849,13 @@ export function EditableImage({
 
   if (!isEditMode) {
     return (
-      <div className={`${containerClassName} overflow-hidden`} style={customImgStyle.borderRadius ? { borderRadius: customImgStyle.borderRadius } : undefined}>
+      <div
+        className={`${containerClassName} overflow-hidden`}
+        data-field-path={fieldPath}
+        data-element-label={label || alt || 'Gambar'}
+        data-element-type="image"
+        style={customImgStyle.borderRadius ? { borderRadius: customImgStyle.borderRadius } : undefined}
+      >
         <img src={currentSrc} alt={alt} className={className} style={appliedImgStyle} />
       </div>
     );
@@ -1568,6 +1578,7 @@ interface EditableSectionProps {
   children: React.ReactNode;
   className?: string;
   tag?: 'section' | 'div' | 'header' | 'footer';
+  style?: React.CSSProperties;
 }
 
 export function EditableSection({
@@ -1576,6 +1587,7 @@ export function EditableSection({
   children,
   className = '',
   tag: Tag = 'section',
+  style,
 }: EditableSectionProps) {
   const { content, setContent } = useContent();
   const [isEditMode, setIsEditMode] = useState<boolean>(false);
@@ -1670,7 +1682,7 @@ export function EditableSection({
 
   if (!isEditMode) {
     return (
-      <Tag id={id} className={className} style={appliedStyle}>
+      <Tag id={id} className={className} style={{ ...appliedStyle, ...style }}>
         {children}
       </Tag>
     );
@@ -1680,7 +1692,7 @@ export function EditableSection({
     <Tag 
       id={id} 
       className={`relative group/editable-section ${className}`}
-      style={appliedStyle}
+      style={{ ...appliedStyle, ...style }}
       onMouseEnter={() => setIsHovered(true)}
       onMouseLeave={() => setIsHovered(false)}
       ref={toolbarRef}

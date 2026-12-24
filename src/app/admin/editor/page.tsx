@@ -1,14 +1,9 @@
 import { Metadata } from 'next';
-import dynamic from 'next/dynamic';
-
-const GrapesEditorClient = dynamic(
-  () => import('./GrapesEditorClient'),
-  { ssr: false }
-);
+import VisualCmsEditor from '@/components/web-editor/VisualCmsEditor';
 
 export const metadata: Metadata = {
-  title: 'SELECO GrapesJS Web Builder | /admin/editor',
-  description: 'Editor visual berbasis GrapesJS untuk mengelola tata letak, teks, gambar, dan gaya halaman website SELECO.',
+  title: 'SELECO Visual CMS Builder | /admin/editor',
+  description: 'Editor visual bergaya Elementor untuk mengelola konten, Hero video/gambar, dan tampilan website SELECO.',
   robots: {
     index: false,
     follow: false,
@@ -16,5 +11,5 @@ export const metadata: Metadata = {
 };
 
 export default function WebEditorPage() {
-  return <GrapesEditorClient />;
+  return <VisualCmsEditor />;
 }
