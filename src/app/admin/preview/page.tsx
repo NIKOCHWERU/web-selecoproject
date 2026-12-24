@@ -66,6 +66,7 @@ function PreviewContent() {
   const [isEditMode, setIsEditMode] = useState<boolean>(false);
   const [visualPreviewOnly, setVisualPreviewOnly] = useState<boolean>(false);
   const [selectedSectionId, setSelectedSectionId] = useState<string | null>(null);
+  const [selectedFieldPath, setSelectedFieldPath] = useState<string | null>(null);
 
   useEffect(() => {
     const pageParam = searchParams.get('page') as PreviewPageId;
@@ -124,6 +125,9 @@ function PreviewContent() {
       }
       if (event.data?.type === 'SET_SELECTED_SECTION') {
         setSelectedSectionId(event.data.sectionId);
+        if (!event.data.sectionId) {
+          setSelectedFieldPath(null);
+        }
       }
       if (event.data?.type === 'SCROLL_TO_SECTION' && event.data.sectionId) {
         if (event.data.sectionId === 'navbar') {
@@ -495,6 +499,7 @@ function PreviewContent() {
     setSelectedSectionId(secId);
 
     if (secId === 'hero') {
+      setSelectedFieldPath(null);
       window.parent.postMessage(
         {
           type: 'CMS_ELEMENT_SELECTED',
@@ -510,6 +515,7 @@ function PreviewContent() {
     }
 
     if (secId === 'navbar') {
+      setSelectedFieldPath(null);
       window.parent.postMessage(
         {
           type: 'CMS_ELEMENT_SELECTED',
@@ -525,6 +531,7 @@ function PreviewContent() {
     }
 
     if (secId === 'footer') {
+      setSelectedFieldPath(null);
       window.parent.postMessage(
         {
           type: 'CMS_ELEMENT_SELECTED',
@@ -542,6 +549,7 @@ function PreviewContent() {
     const fieldEl = target.closest('[data-field-path]') as HTMLElement | null;
     if (fieldEl) {
       const fieldPath = fieldEl.getAttribute('data-field-path') || undefined;
+      setSelectedFieldPath(fieldPath || null);
       const linkPath = fieldEl.getAttribute('data-link-path') || undefined;
       const elLabel = fieldEl.getAttribute('data-element-label') || secLabel || 'Elemen Halaman';
       const elType = (fieldEl.getAttribute('data-element-type') as any) || 'heading';
@@ -562,6 +570,7 @@ function PreviewContent() {
       return;
     }
 
+    setSelectedFieldPath(null);
     window.parent.postMessage(
       {
         type: 'CMS_ELEMENT_SELECTED',
@@ -577,6 +586,46 @@ function PreviewContent() {
 
   return (
     <div className="w-full bg-white text-slate-900 overflow-x-hidden min-h-screen flex flex-col justify-between">
+      {/* Visual CMS Hover & Active Component Borders */}
+      {isVisualCms && !visualPreviewOnly && (
+        <style>{`
+          [data-field-path],
+          [data-cms-element] {
+            transition: outline-color 0.15s ease, background-color 0.15s ease;
+          }
+          [data-field-path]:hover,
+          [data-cms-element]:hover {
+            outline: 1.5px dashed #3b82f6 !important;
+            outline-offset: 3px;
+            border-radius: 3px;
+            cursor: pointer !important;
+          }
+          #canva-wrapper-navbar:hover header {
+            outline: 2px dashed #3b82f6 !important;
+            outline-offset: -2px;
+          }
+          ${
+            selectedSectionId === 'navbar'
+              ? `#canva-wrapper-navbar header {
+                   outline: 2.5px solid #2563eb !important;
+                   outline-offset: -2px;
+                   box-shadow: inset 0 0 0 2px rgba(255, 255, 255, 0.55) !important;
+                 }`
+              : ''
+          }
+          ${
+            selectedFieldPath
+              ? `[data-field-path="${selectedFieldPath.replace(/"/g, '\\"')}"] {
+                   outline: 2px solid #dfa82e !important;
+                   outline-offset: 4px;
+                   border-radius: 4px;
+                   background-color: rgba(223, 168, 46, 0.1) !important;
+                 }`
+              : ''
+          }
+        `}</style>
+      )}
+
       {/* Website Global Navbar (dihilangkan saat clean snapshot untuk GrapesJS) */}
       {!isCleanMode && (
         <div
@@ -592,16 +641,19 @@ function PreviewContent() {
             handleSelectSection('navbar');
           }}
           className={`relative ${
-            isVisualCms && !visualPreviewOnly ? 'cursor-pointer hover:ring-2 hover:ring-inset hover:ring-blue-500/50' : ''
+            isVisualCms && !visualPreviewOnly ? 'cursor-pointer' : ''
           } ${
-            isVisualCms && !visualPreviewOnly && selectedSectionId === 'navbar'
-              ? 'ring-2 ring-inset ring-blue-600 z-50'
-              : isEditMode && selectedSectionId === 'navbar'
+            isEditMode && selectedSectionId === 'navbar'
               ? 'ring-2 ring-[#dfa82e] z-50'
               : ''
           }`}
         >
           <Navbar />
+          {isVisualCms && !visualPreviewOnly && selectedSectionId === 'navbar' && (
+            <div className="fixed top-[62px] left-3 z-[80] px-2.5 py-1 rounded-md bg-[#2563eb] text-white text-[11px] font-semibold shadow-lg pointer-events-none">
+              Sedang Diedit: Menu Navigasi Atas
+            </div>
+          )}
         </div>
       )}
 
@@ -634,18 +686,21 @@ function PreviewContent() {
                   className={`relative group/canvasection transition-all ${
                     isEditMode || (isVisualCms && !visualPreviewOnly) ? 'cursor-pointer' : ''
                   } ${
-                    isVisualCms && !visualPreviewOnly
-                      ? isSelected
-                        ? 'ring-2 ring-inset ring-blue-600 z-10'
-                        : 'hover:ring-2 hover:ring-inset hover:ring-blue-400/60'
-                      : isSelected && isEditMode
-                      ? 'ring-2 ring-[#dfa82e] z-10'
-                      : ''
+                    isEditMode && isSelected ? 'ring-2 ring-[#dfa82e] z-10' : ''
                   }`}
                 >
+                  {isVisualCms && !visualPreviewOnly && (
+                    <div
+                      className={`pointer-events-none absolute inset-0 z-40 transition-all ${
+                        isSelected
+                          ? 'border-2 border-[#2563eb] shadow-[inset_0_0_0_2px_rgba(255,255,255,0.45)]'
+                          : 'border border-transparent group-hover/canvasection:border-dashed group-hover/canvasection:border-blue-400/80'
+                      }`}
+                    />
+                  )}
                   {isVisualCms && !visualPreviewOnly && isSelected && (
-                    <div className="absolute top-2 left-2 z-40 px-2.5 py-1 rounded-md bg-blue-600 text-white text-[11px] font-semibold shadow-md pointer-events-none">
-                      {secName}
+                    <div className="absolute top-3 left-3 z-50 px-2.5 py-1 rounded-md bg-[#2563eb] text-white text-[11px] font-semibold shadow-lg pointer-events-none">
+                      Sedang Diedit: {secName}
                     </div>
                   )}
                   {/* Clean Section Control Bar (Hanya Tampil Saat Mode Editor) */}
@@ -860,10 +915,28 @@ function PreviewContent() {
               </div>
             </div>
 
-            <div onClickCapture={() => isEditMode && handleSelectSection('about')}>
+            <div
+              onClickCapture={(e) => {
+                if (isVisualCms) handleVisualSectionClick(e, 'about', 'Profil Tentang SELECO');
+                else if (isEditMode) handleSelectSection('about');
+              }}
+              className="relative"
+            >
+              {isVisualCms && !visualPreviewOnly && selectedSectionId === 'about' && (
+                <div className="pointer-events-none absolute inset-0 z-40 border-2 border-[#2563eb]" />
+              )}
               <AboutSection />
             </div>
-            <div onClickCapture={() => isEditMode && handleSelectSection('retainer')}>
+            <div
+              onClickCapture={(e) => {
+                if (isVisualCms) handleVisualSectionClick(e, 'retainer', 'Program Retainer');
+                else if (isEditMode) handleSelectSection('retainer');
+              }}
+              className="relative"
+            >
+              {isVisualCms && !visualPreviewOnly && selectedSectionId === 'retainer' && (
+                <div className="pointer-events-none absolute inset-0 z-40 border-2 border-[#2563eb]" />
+              )}
               <RetainerSection />
             </div>
 
@@ -933,10 +1006,25 @@ function PreviewContent() {
             </div>
 
             {/* Services Grid Section */}
-            <div onClickCapture={() => isEditMode && handleSelectSection('services')}>
+            <div
+              onClickCapture={(e) => {
+                if (isVisualCms) handleVisualSectionClick(e, 'services', 'Direktori Layanan');
+                else if (isEditMode) handleSelectSection('services');
+              }}
+              className="relative"
+            >
+              {isVisualCms && !visualPreviewOnly && selectedSectionId === 'services' && (
+                <div className="pointer-events-none absolute inset-0 z-40 border-2 border-[#2563eb]" />
+              )}
               <ServicesSection />
             </div>
-            <div onClickCapture={() => isEditMode && handleSelectSection('retainer')}>
+            <div
+              onClickCapture={(e) => {
+                if (isVisualCms) handleVisualSectionClick(e, 'retainer', 'Program Retainer');
+                else if (isEditMode) handleSelectSection('retainer');
+              }}
+              className="relative"
+            >
               <RetainerSection />
             </div>
 
@@ -974,7 +1062,16 @@ function PreviewContent() {
               </div>
             </div>
 
-            <div onClickCapture={() => isEditMode && handleSelectSection('insights')}>
+            <div
+              onClickCapture={(e) => {
+                if (isVisualCms) handleVisualSectionClick(e, 'insights', 'Publikasi & Insight');
+                else if (isEditMode) handleSelectSection('insights');
+              }}
+              className="relative"
+            >
+              {isVisualCms && !visualPreviewOnly && selectedSectionId === 'insights' && (
+                <div className="pointer-events-none absolute inset-0 z-40 border-2 border-[#2563eb]" />
+              )}
               <InsightsSection />
             </div>
 
@@ -1012,10 +1109,28 @@ function PreviewContent() {
               </div>
             </div>
 
-            <div onClickCapture={() => isEditMode && handleSelectSection('contact')}>
+            <div
+              onClickCapture={(e) => {
+                if (isVisualCms) handleVisualSectionClick(e, 'contact', 'Kontak & Formulir');
+                else if (isEditMode) handleSelectSection('contact');
+              }}
+              className="relative"
+            >
+              {isVisualCms && !visualPreviewOnly && selectedSectionId === 'contact' && (
+                <div className="pointer-events-none absolute inset-0 z-40 border-2 border-[#2563eb]" />
+              )}
               <ContactSection />
             </div>
-            <div onClickCapture={() => isEditMode && handleSelectSection('faq')}>
+            <div
+              onClickCapture={(e) => {
+                if (isVisualCms) handleVisualSectionClick(e, 'faq', 'Tanya Jawab (FAQ)');
+                else if (isEditMode) handleSelectSection('faq');
+              }}
+              className="relative"
+            >
+              {isVisualCms && !visualPreviewOnly && selectedSectionId === 'faq' && (
+                <div className="pointer-events-none absolute inset-0 z-40 border-2 border-[#2563eb]" />
+              )}
               <FAQSection />
             </div>
 
@@ -1039,16 +1154,28 @@ function PreviewContent() {
             if (target.closest('[data-canva-action]')) return;
             handleSelectSection('footer');
           }}
-          className={`relative ${
-            isVisualCms && !visualPreviewOnly ? 'cursor-pointer hover:ring-2 hover:ring-inset hover:ring-blue-500/50' : ''
+          className={`relative group/canvasfooter ${
+            isVisualCms && !visualPreviewOnly ? 'cursor-pointer' : ''
           } ${
-            isVisualCms && !visualPreviewOnly && selectedSectionId === 'footer'
-              ? 'ring-2 ring-inset ring-blue-600 z-20'
-              : isEditMode && selectedSectionId === 'footer'
+            isEditMode && selectedSectionId === 'footer'
               ? 'ring-2 ring-[#dfa82e] z-20'
               : ''
           }`}
         >
+          {isVisualCms && !visualPreviewOnly && (
+            <div
+              className={`pointer-events-none absolute inset-0 z-40 transition-all ${
+                selectedSectionId === 'footer'
+                  ? 'border-2 border-[#2563eb] shadow-[inset_0_0_0_2px_rgba(255,255,255,0.45)]'
+                  : 'border border-transparent group-hover/canvasfooter:border-dashed group-hover/canvasfooter:border-blue-400/80'
+              }`}
+            />
+          )}
+          {isVisualCms && !visualPreviewOnly && selectedSectionId === 'footer' && (
+            <div className="absolute top-3 left-3 z-50 px-2.5 py-1 rounded-md bg-[#2563eb] text-white text-[11px] font-semibold shadow-lg pointer-events-none">
+              Sedang Diedit: Footer Website
+            </div>
+          )}
           <Footer />
         </div>
       )}

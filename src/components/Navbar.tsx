@@ -59,14 +59,20 @@ export default function Navbar() {
   ];
 
   const navLinks = content?.navbar?.links || defaultNavLinks;
+  const isSticky = content?.navbar?.sticky !== false;
+  const customNavBg = content?.navbar?.bgColor || '';
+  const logoHeightPx = content?.navbar?.logoHeight ? `${content.navbar.logoHeight}px` : undefined;
 
   return (
     <EditableSection
       id="navbar"
       name="Navbar Navigasi Section"
       tag="header"
-      className={`fixed top-0 w-full z-50 transition-all duration-300 ${
-        scrolled || !isHomePage
+      style={customNavBg ? { backgroundColor: customNavBg } : undefined}
+      className={`${isSticky ? 'fixed top-0' : 'relative'} w-full z-50 transition-all duration-300 ${
+        customNavBg
+          ? 'shadow-xl py-2.5 border-b border-white/10'
+          : scrolled || !isHomePage
           ? 'bg-[#0a1420] shadow-xl py-2.5 border-b border-white/10'
           : 'bg-transparent py-3.5'
       }`}
@@ -85,7 +91,10 @@ export default function Navbar() {
           }}
           className="flex items-center gap-2 group shrink-0"
         >
-          <div className="relative h-7 sm:h-8 md:h-9 flex items-center">
+          <div
+            className="relative h-7 sm:h-8 md:h-9 flex items-center"
+            style={logoHeightPx ? { height: logoHeightPx } : undefined}
+          >
             <img
               src={global?.logo || '/logo-seleco.png'}
               alt={global?.brandName || 'SELECO'}

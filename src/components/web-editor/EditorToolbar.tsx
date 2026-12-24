@@ -74,8 +74,10 @@ export default function EditorToolbar({
         </Link>
 
         <div className="hidden md:flex items-center gap-2 pl-2 border-l border-slate-200 min-w-0">
-          <img src="/logo-icon.png" alt={siteName} className="w-5 h-5 object-contain shrink-0" />
-          <span className="text-xs font-bold text-slate-900 truncate max-w-[140px]">{siteName}</span>
+          <div className="px-2 py-1 rounded-md bg-[#0a1420] flex items-center shrink-0">
+            <img src="/logo-seleco.png" alt={siteName} className="h-4 w-auto object-contain" />
+          </div>
+          <span className="text-xs font-bold text-slate-900 truncate max-w-[120px]">{siteName}</span>
         </div>
 
         <div className="flex items-center gap-2">

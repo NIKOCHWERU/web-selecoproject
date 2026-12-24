@@ -332,9 +332,9 @@ export default function ArticlesClient({ initialArticles }: ArticlesClientProps)
                           <div className="flex items-center justify-between gap-3 text-xs pt-1">
                             <div className="flex items-center gap-2 min-w-0">
                               <img
-                                src="/logo-icon.png"
+                                src="/logo-seleco.png"
                                 alt={art.author || 'SELECO'}
-                                className="w-5 h-5 rounded-full object-contain border border-[#dfa82e]/40 bg-[#0f2034] p-0.5 shrink-0"
+                                className="h-5 w-8 rounded object-contain border border-[#dfa82e]/40 bg-[#0f2034] px-1 py-0.5 shrink-0"
                               />
                               <span className="text-gray-500 font-medium truncate">
                                 {art.author || 'Tim Redaksi SELECO'}

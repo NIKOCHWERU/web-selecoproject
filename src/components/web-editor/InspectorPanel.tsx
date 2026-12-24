@@ -17,6 +17,7 @@ import {
 } from 'lucide-react';
 import { HeroSettings as HeroSettingsType, SiteContent } from '@/data/defaultSiteContent';
 import HeroSettings from './ElementSettings/HeroSettings';
+import NavbarSettings from './ElementSettings/NavbarSettings';
 import { PreviewPageId, SelectedElementInfo } from './types';
 
 interface InspectorPanelProps {
@@ -245,6 +246,12 @@ export default function InspectorPanel({
             onUpdateHeroSetting={onUpdateHeroSetting}
             onOpenMediaPicker={onOpenMediaPicker}
           />
+        ) : selectedElement.elementType === 'navbar' || selectedElement.sectionId === 'navbar' ? (
+          <NavbarSettings
+            content={content}
+            onUpdateFieldByPath={onUpdateFieldByPath}
+            onOpenMediaPicker={onOpenMediaPicker}
+          />
         ) : selectedElement.fieldPath ? (
           /* Context-Aware Single Element Inspector (Heading / Button / Image / Text clicked directly) */
           <div className="flex-1 overflow-y-auto p-4 space-y-4 text-xs">
@@ -338,33 +345,6 @@ export default function InspectorPanel({
                 </div>
               </div>
             </div>
-
-            {selectedElement.sectionId === 'navbar' && (
-              <div className="space-y-3">
-                <div>
-                  <label className="block font-semibold text-slate-700 mb-1">Logo Website</label>
-                  <div className="p-2.5 rounded-lg border border-slate-200 bg-slate-900 flex items-center justify-center mb-2">
-                    <img
-                      src={content.global?.logo || '/logo-seleco.png'}
-                      alt="Logo"
-                      className="h-9 object-contain"
-                    />
-                  </div>
-                  <button
-                    type="button"
-                    onClick={() =>
-                      onOpenMediaPicker('image', 'Pilih Logo Website', (url) =>
-                        onUpdateFieldByPath('global.logo', url)
-                      )
-                    }
-                    className="w-full py-2 px-3 rounded-lg bg-[#0f2034] text-white font-semibold flex items-center justify-center gap-1.5 cursor-pointer"
-                  >
-                    <ImageIcon className="w-3.5 h-3.5" />
-                    <span>Ganti Logo dari Media</span>
-                  </button>
-                </div>
-              </div>
-            )}
 
             {selectedElement.sectionId === 'footer' && (
               <div className="space-y-3">

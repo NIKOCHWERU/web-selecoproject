@@ -42,12 +42,12 @@ export const metadata: Metadata = {
   },
   icons: {
     icon: [
-      { url: '/favicon.ico?v=20261223' },
-      { url: '/logo-icon.png?v=20261223', sizes: '512x512', type: 'image/png' },
+      { url: '/favicon.ico?v=20261224' },
+      { url: '/logo-icon.png?v=20261224', sizes: '512x512', type: 'image/png' },
     ],
-    shortcut: '/favicon.ico?v=20261223',
+    shortcut: '/favicon.ico?v=20261224',
     apple: [
-      { url: '/apple-touch-icon.png?v=20261223', sizes: '180x180', type: 'image/png' },
+      { url: '/apple-touch-icon.png?v=20261224', sizes: '180x180', type: 'image/png' },
     ],
   },
 };

@@ -81,11 +81,11 @@ export default function AdminSidebar({
       {/* Brand Header */}
       <SidebarHeader>
         <Link href="/admin" className="flex items-center gap-3 px-1 py-1 overflow-hidden">
-          <div className="flex size-9 shrink-0 items-center justify-center rounded-lg bg-navy-950 p-1 border border-border">
+          <div className="flex h-9 w-12 shrink-0 items-center justify-center rounded-lg bg-[#0a1420] px-1.5 py-1 border border-border">
             <img
-              src="/logo-icon.png"
+              src="/logo-seleco.png"
               alt="SELECO"
-              className="size-7 object-contain"
+              className="h-5 w-auto object-contain"
             />
           </div>
           {!isCollapsed && (

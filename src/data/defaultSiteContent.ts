@@ -210,6 +210,9 @@ export interface SiteContent {
     copyright: string;
   };
   navbar?: {
+    sticky?: boolean;
+    bgColor?: string;
+    logoHeight?: string;
     links?: Array<{
       name: string;
       href: string;
