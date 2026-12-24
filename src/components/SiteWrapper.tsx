@@ -8,6 +8,7 @@ import MaintenancePage from '@/components/MaintenancePage';
 import Navbar from '@/components/Navbar';
 import Footer from '@/components/Footer';
 import FloatingWA from '@/components/FloatingWA';
+import GrapesPageRenderer from '@/components/GrapesPageRenderer';
 import { Sliders, ShieldAlert } from 'lucide-react';
 
 interface SiteWrapperProps {
@@ -63,6 +64,17 @@ export default function SiteWrapper({ children }: SiteWrapperProps) {
     );
   }
 
+  const normalizedPath = currentPath.replace(/\/+$/, '') || '/';
+  const pageKeyMap: Record<string, string> = {
+    '/': 'home',
+    '/tentang': 'about',
+    '/layanan': 'services',
+    '/insight': 'insight',
+    '/kontak': 'contact',
+  };
+  const activePageKey = pageKeyMap[normalizedPath];
+  const savedGrapesPage = activePageKey ? content?.grapesPages?.[activePageKey] : undefined;
+
   return (
     <>
       <Suspense fallback={null}>
@@ -96,7 +108,13 @@ export default function SiteWrapper({ children }: SiteWrapperProps) {
       )}
 
       <Navbar />
-      <main className="flex-grow">{children}</main>
+      <main className="flex-grow">
+        {savedGrapesPage?.enabled && savedGrapesPage?.html ? (
+          <GrapesPageRenderer html={savedGrapesPage.html} css={savedGrapesPage.css} />
+        ) : (
+          children
+        )}
+      </main>
       <FloatingWA />
       <Footer />
     </>

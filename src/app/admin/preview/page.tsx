@@ -60,6 +60,7 @@ function PreviewContent() {
   const { content, setContent } = useContent();
   const searchParams = useSearchParams();
   const initialPage = (searchParams.get('page') as PreviewPageId) || 'home';
+  const isCleanMode = searchParams.get('clean') === '1';
   const [currentPage, setCurrentPage] = useState<PreviewPageId>(initialPage);
   const [isEditMode, setIsEditMode] = useState<boolean>(false);
   const [selectedSectionId, setSelectedSectionId] = useState<string | null>(null);
@@ -69,12 +70,16 @@ function PreviewContent() {
     if (pageParam) {
       setCurrentPage(pageParam);
     }
+    if (isCleanMode) {
+      setIsEditMode(false);
+      return;
+    }
     const modeParam = searchParams.get('mode');
     if (modeParam === 'click_to_edit') {
       sessionStorage.setItem('seleco_editor_mode', 'click_to_edit');
       setIsEditMode(true);
     }
-  }, [searchParams]);
+  }, [searchParams, isCleanMode]);
 
   const currentPageRef = useRef<PreviewPageId>(initialPage);
 
@@ -90,7 +95,7 @@ function PreviewContent() {
         const parsed = JSON.parse(cached);
         setContent(parsed);
       }
-      const mode = sessionStorage.getItem('seleco_editor_mode');
+      const mode = isCleanMode ? null : sessionStorage.getItem('seleco_editor_mode');
       setIsEditMode(mode === 'click_to_edit');
     } catch (e) {
       console.error('Failed to read cached content:', e);
@@ -469,22 +474,24 @@ function PreviewContent() {
 
   return (
     <div className="w-full bg-white text-slate-900 overflow-x-hidden min-h-screen flex flex-col justify-between">
-      {/* Website Global Navbar */}
-      <div
-        id="canva-wrapper-navbar"
-        onClickCapture={(e) => {
-          if (!isEditMode) return;
-          const target = e.target as HTMLElement;
-          if (target.closest('[data-canva-action]')) return;
-          handleSelectSection('navbar');
-        }}
-        className={`relative ${isEditMode && selectedSectionId === 'navbar' ? 'ring-2 ring-[#dfa82e] z-50' : ''}`}
-      >
-        <Navbar />
-      </div>
+      {/* Website Global Navbar (dihilangkan saat clean snapshot untuk GrapesJS) */}
+      {!isCleanMode && (
+        <div
+          id="canva-wrapper-navbar"
+          onClickCapture={(e) => {
+            if (!isEditMode) return;
+            const target = e.target as HTMLElement;
+            if (target.closest('[data-canva-action]')) return;
+            handleSelectSection('navbar');
+          }}
+          className={`relative ${isEditMode && selectedSectionId === 'navbar' ? 'ring-2 ring-[#dfa82e] z-50' : ''}`}
+        >
+          <Navbar />
+        </div>
+      )}
 
       {/* PAGE SWITCHER VIEW */}
-      <main className="flex-1">
+      <main id="preview-main-content" className="flex-1">
         {/* 1. BERANDA (HOME) */}
         {currentPage === 'home' && (
           <div className="flex flex-col">
@@ -890,19 +897,21 @@ function PreviewContent() {
         )}
       </main>
 
-      {/* Website Global Footer */}
-      <div
-        id="canva-wrapper-footer"
-        onClickCapture={(e) => {
-          if (!isEditMode) return;
-          const target = e.target as HTMLElement;
-          if (target.closest('[data-canva-action]')) return;
-          handleSelectSection('footer');
-        }}
-        className={`relative ${isEditMode && selectedSectionId === 'footer' ? 'ring-2 ring-[#dfa82e] z-20' : ''}`}
-      >
-        <Footer />
-      </div>
+      {/* Website Global Footer (dihilangkan saat clean snapshot untuk GrapesJS) */}
+      {!isCleanMode && (
+        <div
+          id="canva-wrapper-footer"
+          onClickCapture={(e) => {
+            if (!isEditMode) return;
+            const target = e.target as HTMLElement;
+            if (target.closest('[data-canva-action]')) return;
+            handleSelectSection('footer');
+          }}
+          className={`relative ${isEditMode && selectedSectionId === 'footer' ? 'ring-2 ring-[#dfa82e] z-20' : ''}`}
+        >
+          <Footer />
+        </div>
+      )}
     </div>
   );
 }

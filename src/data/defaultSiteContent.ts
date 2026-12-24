@@ -206,6 +206,15 @@ export interface SiteContent {
     buttonUrl?: string;
     items?: any[];
   }>;
+  grapesPages?: {
+    [pageId: string]: {
+      html: string;
+      css: string;
+      projectData?: any;
+      enabled?: boolean;
+      updatedAt?: string;
+    };
+  };
   [key: string]: any;
 }
 

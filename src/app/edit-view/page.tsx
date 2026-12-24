@@ -1,9 +1,14 @@
 import { Metadata } from 'next';
-import ElementorEditorClient from '@/app/admin/editor/ElementorEditorClient';
+import dynamic from 'next/dynamic';
+
+const GrapesEditorClient = dynamic(
+  () => import('@/app/admin/editor/GrapesEditorClient'),
+  { ssr: false }
+);
 
 export const metadata: Metadata = {
-  title: 'SELECO Visual Live Editor | /edit-view',
-  description: 'Panel visual live editor ala Elementor untuk mengedit teks, link, foto, dan tata letak website SELECO secara langsung.',
+  title: 'SELECO GrapesJS Visual Editor | /edit-view',
+  description: 'Editor visual berbasis GrapesJS untuk mengelola tata letak, teks, gambar, dan gaya website SELECO secara langsung.',
   robots: {
     index: false,
     follow: false,
@@ -11,5 +16,5 @@ export const metadata: Metadata = {
 };
 
 export default function EditViewPage() {
-  return <ElementorEditorClient />;
+  return <GrapesEditorClient />;
 }

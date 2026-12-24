@@ -1,15 +1,20 @@
 import { Metadata } from 'next';
-import ElementorEditorClient from './ElementorEditorClient';
+import dynamic from 'next/dynamic';
+
+const GrapesEditorClient = dynamic(
+  () => import('./GrapesEditorClient'),
+  { ssr: false }
+);
 
 export const metadata: Metadata = {
-  title: 'SELECO Elementor-Style Web Builder | /admin/editor',
-  description: 'Visual builder ala Elementor untuk mengedit teks, foto, statistik, dan tata letak website SELECO secara langsung.',
+  title: 'SELECO GrapesJS Web Builder | /admin/editor',
+  description: 'Editor visual berbasis GrapesJS untuk mengelola tata letak, teks, gambar, dan gaya halaman website SELECO.',
   robots: {
     index: false,
     follow: false,
   },
 };
 
-export default function ElementorEditorPage() {
-  return <ElementorEditorClient />;
+export default function WebEditorPage() {
+  return <GrapesEditorClient />;
 }

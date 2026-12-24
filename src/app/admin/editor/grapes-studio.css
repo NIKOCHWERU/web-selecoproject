@@ -1,0 +1,186 @@
+/* SELECO GrapesJS Studio Theme Overrides */
+:root {
+  --gjs-main-color: #0e1320;
+  --gjs-primary-color: #0e1320;
+  --gjs-secondary-color: #cbd5e1;
+  --gjs-tertiary-color: #161e31;
+  --gjs-quaternary-color: #dfa82e;
+  --gjs-font-color: #e2e8f0;
+  --gjs-font-color-active: #ffffff;
+  --gjs-main-dark-color: #090d16;
+  --gjs-secondary-dark-color: #1b2438;
+  --gjs-main-light-color: #26324d;
+  --gjs-soft-light-color: rgba(255, 255, 255, 0.08);
+}
+
+.gjs-one-bg {
+  background-color: #0e1320 !important;
+}
+
+.gjs-two-color {
+  color: #e2e8f0 !important;
+}
+
+.gjs-three-bg {
+  background-color: #161e31 !important;
+  color: #ffffff !important;
+}
+
+.gjs-four-color,
+.gjs-four-color-h:hover {
+  color: #dfa82e !important;
+}
+
+.gjs-editor {
+  font-family: var(--font-nunito-sans), 'Nunito Sans', system-ui, sans-serif !important;
+  background-color: #090d16 !important;
+}
+
+.gjs-cv-canvas {
+  width: 100% !important;
+  height: 100% !important;
+  top: 0 !important;
+  left: 0 !important;
+  background-color: #131926 !important;
+  padding: 16px;
+}
+
+.gjs-frame-wrapper {
+  border-radius: 10px;
+  overflow: hidden;
+  box-shadow: 0 20px 50px rgba(0, 0, 0, 0.55);
+  border: 1px solid #26324d;
+}
+
+/* Blocks Manager */
+.gjs-blocks-cs {
+  background: transparent !important;
+}
+
+.gjs-block-category {
+  border-bottom: 1px solid #1e283d !important;
+}
+
+.gjs-block-category .gjs-title {
+  background-color: #121928 !important;
+  color: #dfa82e !important;
+  font-size: 11px !important;
+  font-weight: 700 !important;
+  letter-spacing: 0.05em !important;
+  text-transform: uppercase !important;
+  padding: 9px 12px !important;
+  border-bottom: 1px solid #1e283d !important;
+}
+
+.gjs-blocks-c {
+  padding: 8px !important;
+  gap: 8px !important;
+  display: grid !important;
+  grid-template-columns: repeat(2, minmax(0, 1fr)) !important;
+}
+
+.gjs-block {
+  width: 100% !important;
+  min-height: 76px !important;
+  margin: 0 !important;
+  padding: 10px 6px !important;
+  border-radius: 8px !important;
+  background-color: #141c2d !important;
+  border: 1px solid #25304a !important;
+  color: #e2e8f0 !important;
+  box-shadow: none !important;
+  transition: all 0.15s ease !important;
+}
+
+.gjs-block:hover {
+  border-color: #dfa82e !important;
+  background-color: #1b253b !important;
+  color: #dfa82e !important;
+}
+
+.gjs-block-label {
+  font-size: 11px !important;
+  font-weight: 600 !important;
+  line-height: 1.25 !important;
+  margin-top: 6px !important;
+}
+
+.gjs-block svg {
+  width: 22px !important;
+  height: 22px !important;
+  margin: 0 auto !important;
+}
+
+/* Style Manager & Traits & Layers */
+.gjs-sm-sector-title,
+.gjs-layer-title {
+  background-color: #121928 !important;
+  border-bottom: 1px solid #1e283d !important;
+  font-size: 11px !important;
+  font-weight: 700 !important;
+  color: #f8fafc !important;
+}
+
+.gjs-sm-sector {
+  border-bottom: 1px solid #1e283d !important;
+}
+
+.gjs-sm-properties {
+  padding: 10px 10px 14px !important;
+}
+
+.gjs-field {
+  background-color: #090d16 !important;
+  border: 1px solid #25304a !important;
+  border-radius: 6px !important;
+  color: #f1f5f9 !important;
+}
+
+.gjs-field input,
+.gjs-field select,
+.gjs-field textarea {
+  color: #f1f5f9 !important;
+  font-size: 12px !important;
+}
+
+.gjs-sm-label,
+.gjs-trt-label {
+  font-size: 11px !important;
+  color: #94a3b8 !important;
+  font-weight: 600 !important;
+}
+
+.gjs-trt-traits {
+  padding: 10px !important;
+}
+
+.gjs-clm-tags {
+  background: transparent !important;
+  padding: 10px !important;
+}
+
+.gjs-clm-tag {
+  background-color: #1b253b !important;
+  border: 1px solid #2d3b5c !important;
+  border-radius: 5px !important;
+  font-size: 11px !important;
+}
+
+.gjs-mdl-dialog {
+  background-color: #0e1320 !important;
+  border: 1px solid #25304a !important;
+  border-radius: 12px !important;
+  color: #e2e8f0 !important;
+}
+
+.gjs-mdl-header {
+  border-bottom: 1px solid #25304a !important;
+  font-weight: 700 !important;
+}
+
+.gjs-btn-prim {
+  background-color: #dfa82e !important;
+  color: #0a1420 !important;
+  font-weight: 700 !important;
+  border-radius: 6px !important;
+}
