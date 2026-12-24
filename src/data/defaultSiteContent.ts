@@ -208,6 +208,22 @@ export interface SiteContent {
   footer: {
     description: string;
     copyright: string;
+    logoHeight?: string;
+    servicesTitle?: string;
+    links?: Array<{
+      name: string;
+      href: string;
+    }>;
+    officeTitle?: string;
+    operatingHours?: string;
+    contactTitle?: string;
+    socialLinks?: Array<{
+      platform: string;
+      url: string;
+    }>;
+    showAdminLink?: boolean;
+    bgColor?: string;
+    accentColor?: string;
   };
   navbar?: {
     sticky?: boolean;

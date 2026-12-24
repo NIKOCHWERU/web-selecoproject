@@ -18,6 +18,7 @@ import {
 import { HeroSettings as HeroSettingsType, SiteContent } from '@/data/defaultSiteContent';
 import HeroSettings from './ElementSettings/HeroSettings';
 import NavbarSettings from './ElementSettings/NavbarSettings';
+import FooterSettings from './ElementSettings/FooterSettings';
 import { PreviewPageId, SelectedElementInfo } from './types';
 
 interface InspectorPanelProps {
@@ -252,6 +253,12 @@ export default function InspectorPanel({
             onUpdateFieldByPath={onUpdateFieldByPath}
             onOpenMediaPicker={onOpenMediaPicker}
           />
+        ) : selectedElement.elementType === 'footer' || selectedElement.sectionId === 'footer' ? (
+          <FooterSettings
+            content={content}
+            onUpdateFieldByPath={onUpdateFieldByPath}
+            onOpenMediaPicker={onOpenMediaPicker}
+          />
         ) : selectedElement.fieldPath ? (
           /* Context-Aware Single Element Inspector (Heading / Button / Image / Text clicked directly) */
           <div className="flex-1 overflow-y-auto p-4 space-y-4 text-xs">
@@ -334,7 +341,7 @@ export default function InspectorPanel({
             )}
           </div>
         ) : (
-          /* Context-Aware Section Inspector for Navbar, Footer, or Other Sections */
+          /* Context-Aware Section Inspector for Other Sections */
           <div className="flex-1 overflow-y-auto p-4 space-y-4 text-xs">
             <div className="p-3 rounded-lg bg-slate-50 border border-slate-200 flex items-center gap-2">
               <Compass className="w-4 h-4 text-slate-700 shrink-0" />
@@ -345,29 +352,6 @@ export default function InspectorPanel({
                 </div>
               </div>
             </div>
-
-            {selectedElement.sectionId === 'footer' && (
-              <div className="space-y-3">
-                <div>
-                  <label className="block font-semibold text-slate-700 mb-1">Deskripsi Footer</label>
-                  <textarea
-                    rows={4}
-                    value={content.footer?.description || ''}
-                    onChange={(e) => onUpdateFieldByPath('footer.description', e.target.value)}
-                    className="w-full p-2.5 rounded-lg border border-slate-200 bg-white text-slate-900"
-                  />
-                </div>
-                <div>
-                  <label className="block font-semibold text-slate-700 mb-1">Teks Hak Cipta</label>
-                  <input
-                    type="text"
-                    value={content.footer?.copyright || ''}
-                    onChange={(e) => onUpdateFieldByPath('footer.copyright', e.target.value)}
-                    className="w-full h-9 px-3 rounded-lg border border-slate-200 bg-white text-slate-900"
-                  />
-                </div>
-              </div>
-            )}
           </div>
         )}
       </div>
