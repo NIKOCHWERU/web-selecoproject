@@ -135,7 +135,11 @@ export default function ServicesSection() {
               href="/layanan"
               className="inline-flex items-center gap-2 bg-[#0a1420] text-white hover:bg-[#dfa82e] hover:text-[#0a1420] px-6 py-3 rounded-lg font-bold text-xs uppercase tracking-widest transition-all"
             >
-              <span>Lihat Semua Layanan</span>
+              <EditableText
+                fieldPath="services.viewAllButtonText"
+                fallback="Lihat Semua Layanan"
+                label="Tombol Lihat Semua Layanan"
+              />
               <ArrowRight size={15} />
             </Link>
           </div>
@@ -235,7 +239,11 @@ export default function ServicesSection() {
               <div className="max-w-xl">
                 <div className="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-[#dfa82e]/15 border border-[#dfa82e]/30 text-[#dfa82e] text-xs font-bold uppercase tracking-widest mb-3">
                   <Search size={13} />
-                  Direktori Layanan Terintegrasi
+                  <EditableText
+                    fieldPath="services.searchBadge"
+                    fallback="Direktori Layanan Terintegrasi"
+                    label="Badge Banner Pencarian"
+                  />
                 </div>
                 <h3 className="text-xl md:text-2xl font-bold text-white mb-2">
                   <EditableText
@@ -262,7 +270,10 @@ export default function ServicesSection() {
                       type="text"
                       value={searchQuery}
                       onChange={(e) => setSearchQuery(e.target.value)}
-                      placeholder="Cari layanan berdasarkan kebutuhan Anda (misalnya: OSS, KITAS, SPT, PBG, atau PKB)..."
+                      placeholder={
+                        services?.searchPlaceholder ||
+                        'Cari layanan berdasarkan kebutuhan Anda (misalnya: OSS, KITAS, SPT, PBG, atau PKB)...'
+                      }
                       className="w-full pl-10 pr-4 py-3.5 rounded-xl bg-[#142740] border border-white/15 focus:border-[#dfa82e] text-white placeholder-slate-400 focus:outline-none text-sm"
                     />
                   </div>
@@ -271,7 +282,7 @@ export default function ServicesSection() {
                     className="px-6 py-3.5 rounded-xl bg-[#dfa82e] text-[#0a1420] hover:bg-white font-bold text-xs uppercase tracking-widest transition-all flex items-center justify-center gap-2 shrink-0 shadow-md cursor-pointer"
                   >
                     <Search size={15} />
-                    Temukan Layanan
+                    {services?.searchButtonText || 'Temukan Layanan'}
                   </button>
                 </form>
               </div>
@@ -279,7 +290,11 @@ export default function ServicesSection() {
 
             <div className="mt-5 pt-4 border-t border-white/10 flex flex-wrap justify-between items-center gap-3 text-xs">
               <span className="text-slate-300">
-                Tersedia {totalServices} Layanan dalam 5 Bidang Keahlian (242 Perizinan · 36 Keimigrasian · 86 Perpajakan · 45 Pertanahan · 36 SDM)
+                <EditableText
+                  fieldPath="services.searchSummaryText"
+                  fallback={`Tersedia ${totalServices} Layanan dalam 5 Bidang Keahlian (242 Perizinan · 36 Keimigrasian · 86 Perpajakan · 45 Pertanahan · 36 SDM)`}
+                  label="Ringkasan Layanan Bawah"
+                />
               </span>
               <a
                 href={`https://wa.me/${waNum}?text=${encodeURIComponent('Halo SELECO, saya ingin berkonsultasi mengenai kebutuhan perizinan dan layanan korporasi.')}`}

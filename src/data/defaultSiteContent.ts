@@ -82,6 +82,11 @@ export interface SiteContent {
     brandTagline: string;
     companyName?: string;
     logo?: string;
+    logoIcon?: string;
+    favicon?: string;
+    appleTouchIcon?: string;
+    mapsUrl?: string;
+    workingHours?: string;
     whatsappNumber: string;
     whatsappDisplay: string;
     phone: string;
@@ -138,6 +143,11 @@ export interface SiteContent {
     badge: string;
     title: string;
     subtitle: string;
+    viewAllButtonText?: string;
+    searchBadge?: string;
+    searchPlaceholder?: string;
+    searchButtonText?: string;
+    searchSummaryText?: string;
     ctaBannerTitle: string;
     ctaBannerSubtitle: string;
     ctaBannerButtonText: string;
@@ -196,6 +206,14 @@ export interface SiteContent {
     badge: string;
     title: string;
     subtitle: string;
+    profileLinkText?: string;
+    phoneCardLabel?: string;
+    addressCardLabel?: string;
+    emailCardLabel?: string;
+    formFieldsSummary?: string;
+    serviceOptions?: string[];
+    consentText?: string;
+    submitButtonText?: string;
     formTitle: string;
     formSubtitle: string;
     offices: Array<{
@@ -205,6 +223,15 @@ export interface SiteContent {
       phone: string;
     }>;
   };
+  homeCta?: {
+    badge?: string;
+    title?: string;
+    description?: string;
+    primaryButtonText?: string;
+    secondaryButtonText?: string;
+  };
+  pages?: Record<string, any>;
+  seo?: Record<string, any>;
   footer: {
     description: string;
     copyright: string;

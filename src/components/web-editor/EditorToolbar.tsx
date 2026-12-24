@@ -9,6 +9,7 @@ import {
   ExternalLink,
   Eye,
   EyeOff,
+  FileSpreadsheet,
   FolderOpen,
   Loader2,
   Monitor,
@@ -35,6 +36,7 @@ interface EditorToolbarProps {
   deviceMode: DeviceMode;
   onChangeDevice: (mode: DeviceMode) => void;
   onOpenMediaLibrary: () => void;
+  onOpenExcelModal: () => void;
   onSaveDraft: () => void;
   onPublish: () => void;
   isSaving: boolean;
@@ -54,6 +56,7 @@ export default function EditorToolbar({
   deviceMode,
   onChangeDevice,
   onOpenMediaLibrary,
+  onOpenExcelModal,
   onSaveDraft,
   onPublish,
   isSaving,
@@ -200,8 +203,18 @@ export default function EditorToolbar({
         </button>
       </div>
 
-      {/* Right: Media Library + Save Draft + Publish */}
+      {/* Right: Media Library + Excel + Save Draft + Publish */}
       <div className="flex items-center gap-1.5 shrink-0">
+        <button
+          type="button"
+          onClick={onOpenExcelModal}
+          title="Export & Import Konten Web (Excel)"
+          className="hidden sm:inline-flex items-center gap-1.5 px-2.5 py-1.5 rounded-lg border border-emerald-200 bg-emerald-50 hover:bg-emerald-100 text-xs font-semibold text-emerald-800 cursor-pointer"
+        >
+          <FileSpreadsheet className="w-3.5 h-3.5 text-emerald-700" />
+          <span className="hidden xl:inline">Excel</span>
+        </button>
+
         <button
           type="button"
           onClick={onOpenMediaLibrary}

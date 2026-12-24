@@ -34,7 +34,7 @@ export default function ContactSection() {
     setTimeout(() => setSubmitted(false), 6000);
   };
 
-  const serviceOptions = [
+  const defaultServiceOptions = [
     'Konsultasi Legalitas dan Perizinan',
     'Konsultasi Keimigrasian dan TKA',
     'Konsultasi Perpajakan Korporasi',
@@ -45,6 +45,10 @@ export default function ContactSection() {
     'Kekayaan Intelektual (HAKI)',
     'Layanan Lainnya',
   ];
+  const serviceOptions: string[] =
+    Array.isArray(content?.contact?.serviceOptions) && content.contact.serviceOptions.length > 0
+      ? content.contact.serviceOptions
+      : defaultServiceOptions;
 
   const waNum = global?.whatsappNumber || '6282211020022';
 
@@ -85,7 +89,11 @@ export default function ContactSection() {
               href="/tentang"
               className="text-[#0a1420] font-bold hover:text-[#b88917] transition-colors underline decoration-[#dfa82e] underline-offset-4 text-sm uppercase tracking-wider"
             >
-              Kenali Profil Perusahaan
+              <EditableText
+                fieldPath="contact.profileLinkText"
+                fallback="Kenali Profil Perusahaan"
+                label="Teks Link Profil Kontak"
+              />
             </Link>
           </div>
         </div>
@@ -96,19 +104,19 @@ export default function ContactSection() {
             {[
               {
                 icon: <Phone size={22} />,
-                label: 'Telepon dan WhatsApp',
+                label: content?.contact?.phoneCardLabel || 'Telepon dan WhatsApp',
                 value: global?.phone || '+62 822-1102-0022',
                 href: `https://wa.me/${waNum}?text=${encodeURIComponent('Halo SELECO, saya ingin berkonsultasi mengenai layanan konsultan dan perizinan.')}`,
               },
               {
                 icon: <MapPin size={22} />,
-                label: 'Kantor Pusat',
-                value: content?.contact?.offices?.[0]?.address || 'Jl. M.H. Thamrin No. 9 Lt. 12, Kebon Sirih, Menteng, Jakarta Pusat, DKI Jakarta 10340',
-                href: 'https://maps.google.com/?q=Jl.+M.H.+Thamrin+No.+9+Jakarta+Pusat',
+                label: content?.contact?.addressCardLabel || 'Kantor Pusat',
+                value: content?.contact?.offices?.[0]?.address || global?.address || 'Jl. M.H. Thamrin No. 9 Lt 12, Kebon Sirih, Menteng, Jakarta Pusat, DKI Jakarta 10340',
+                href: global?.mapsUrl || 'https://maps.google.com/?q=Jl.+M.H.+Thamrin+No.+9+Jakarta+Pusat',
               },
               {
                 icon: <Mail size={22} />,
-                label: 'Email Resmi',
+                label: content?.contact?.emailCardLabel || 'Email Resmi',
                 value: global?.email || 'hello@selecoproject.com',
                 href: `mailto:${global?.email || 'hello@selecoproject.com'}`,
               },
@@ -238,7 +246,8 @@ export default function ContactSection() {
                   <div className="flex items-start gap-2.5 text-xs text-gray-600">
                     <input type="checkbox" required id="disclaimer" className="mt-0.5 accent-[#b88917]" />
                     <label htmlFor="disclaimer" className="cursor-pointer">
-                      Saya menyetujui penggunaan data yang telah disampaikan untuk keperluan peninjauan awal dan tindak lanjut konsultasi oleh tim konsultan SELECO sesuai dengan Kebijakan Privasi yang berlaku.
+                      {content?.contact?.consentText ||
+                        'Saya menyetujui penggunaan data yang telah disampaikan untuk keperluan peninjauan awal dan tindak lanjut konsultasi oleh tim konsultan SELECO sesuai dengan Kebijakan Privasi yang berlaku.'}
                     </label>
                   </div>
 
@@ -247,7 +256,7 @@ export default function ContactSection() {
                     className="w-full bg-[#0a1420] text-white py-3.5 rounded-lg font-bold uppercase tracking-widest text-xs flex items-center justify-center gap-2.5 hover:bg-[#dfa82e] hover:text-[#0a1420] transition-all duration-300 shadow-md mt-2 cursor-pointer"
                   >
                     <Send size={15} />
-                    <span>Kirim Permohonan Konsultasi</span>
+                    <span>{content?.contact?.submitButtonText || 'Kirim Permohonan Konsultasi'}</span>
                   </button>
                 </form>
               )}

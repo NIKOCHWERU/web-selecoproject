@@ -11,6 +11,7 @@ import EditorToolbar from './EditorToolbar';
 import InspectorPanel from './InspectorPanel';
 import MainCanvas from './MainCanvas';
 import MediaPickerModal from './MediaPickerModal';
+import SiteContentExcelModal from '@/components/admin/SiteContentExcelModal';
 import {
   DeviceMode,
   MediaLibraryItem,
@@ -65,6 +66,7 @@ export default function VisualCmsEditor() {
     filter: 'all',
     title: 'Perpustakaan Media',
   });
+  const [excelModalOpen, setExcelModalOpen] = useState<boolean>(false);
 
   useEffect(() => {
     contentRef.current = content;
@@ -364,6 +366,7 @@ export default function VisualCmsEditor() {
         deviceMode={deviceMode}
         onChangeDevice={setDeviceMode}
         onOpenMediaLibrary={() => handleOpenMediaPicker('all', 'Perpustakaan Media')}
+        onOpenExcelModal={() => setExcelModalOpen(true)}
         onSaveDraft={() => {
           if (autosaveTimerRef.current) clearTimeout(autosaveTimerRef.current);
           persistToServer(contentRef.current, false);
@@ -418,6 +421,18 @@ export default function VisualCmsEditor() {
         title={mediaModal.title}
         onClose={() => setMediaModal((prev) => ({ ...prev, open: false }))}
         onSelect={handleSelectMediaFromModal}
+      />
+
+      {/* Export / Import Excel Konten Modal */}
+      <SiteContentExcelModal
+        open={excelModalOpen}
+        onClose={() => setExcelModalOpen(false)}
+        onApplied={(updatedContent) => {
+          setContent(updatedContent);
+          contentRef.current = updatedContent;
+          broadcastToIframe(updatedContent);
+          setSaveStatus('saved');
+        }}
       />
     </div>
   );

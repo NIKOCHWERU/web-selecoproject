@@ -32,6 +32,7 @@ function getBadgeInfo(type: ServiceItem['type']) {
 
 function LayananContent() {
   const { content } = useContent();
+  const pageLayanan = (content as any)?.pages?.layanan || {};
   const totalServices = content?.global?.totalServices || content?.hero?.stat2Number || '445+';
   const litigationCount = content?.global?.litigationCount || '34';
   const ossLicenseCount = content?.global?.ossLicenseCount || '411+';
@@ -89,20 +90,21 @@ function LayananContent() {
           <div className="flex flex-col lg:flex-row lg:items-end justify-between gap-6">
             <div>
               <div className="inline-flex items-center gap-2 px-3 py-1 bg-[#dfa82e]/20 border border-[#dfa82e]/40 rounded-full text-[#dfa82e] text-xs font-bold uppercase tracking-widest mb-3">
-                <Building2 className="w-3.5 h-3.5" /> Satu Direktori untuk Beragam Kebutuhan Bisnis
+                <Building2 className="w-3.5 h-3.5" /> {pageLayanan.badge || 'Satu Direktori untuk Beragam Kebutuhan Bisnis'}
               </div>
               <h1 className="text-2xl sm:text-3xl md:text-4xl font-bold text-white leading-tight uppercase">
-                Temukan {totalServices} Layanan Legal dan Korporasi
+                {pageLayanan.title || `Temukan ${totalServices} Layanan Legal dan Korporasi`}
               </h1>
               <div className="w-16 h-1 bg-[#dfa82e] mt-4 mb-4" />
               <p className="text-sm md:text-base text-slate-200 max-w-2xl leading-relaxed font-light">
-                Temukan solusi yang relevan melalui lima kategori layanan utama, yaitu Perizinan OSS RBA, Keimigrasian &amp; TKA, Perpajakan, Pertanahan, serta Ketenagakerjaan &amp; SDM. Apabila kebutuhan Anda belum tercantum, tim kami siap membantu mengidentifikasi solusi yang tepat.
+                {pageLayanan.description ||
+                  'Temukan solusi yang relevan melalui lima kategori layanan utama, yaitu Perizinan OSS RBA, Keimigrasian & TKA, Perpajakan, Pertanahan, serta Ketenagakerjaan & SDM. Apabila kebutuhan Anda belum tercantum, tim kami siap membantu mengidentifikasi solusi yang tepat.'}
               </p>
             </div>
             <div className="flex flex-col gap-2 text-center shrink-0">
               <div className="bg-white/10 border border-white/20 rounded-xl px-6 py-3">
                 <p className="text-2xl sm:text-3xl font-extrabold text-[#dfa82e]">{totalServices}</p>
-                <p className="text-xs text-slate-300 uppercase tracking-wider font-semibold mt-0.5">Pilihan Layanan Profesional</p>
+                <p className="text-xs text-slate-300 uppercase tracking-wider font-semibold mt-0.5">{pageLayanan.statLabel || 'Pilihan Layanan Profesional'}</p>
               </div>
             </div>
           </div>

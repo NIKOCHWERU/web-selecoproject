@@ -18,12 +18,15 @@ import { Button } from '@/components/ui/button';
 import { Badge } from '@/components/ui/badge';
 import { Tabs, TabsList, TabsTrigger, TabsContent } from '@/components/ui/tabs';
 import { Icons } from '@/components/icons';
+import { FileSpreadsheet } from 'lucide-react';
+import SiteContentExcelModal from '@/components/admin/SiteContentExcelModal';
 
 export default function AdminClient() {
   const [articleCount, setArticleCount] = useState<number>(0);
   const [publishedCount, setPublishedCount] = useState<number>(0);
   const [siteMode, setSiteMode] = useState<'maintenance' | 'live'>('maintenance');
   const [loading, setLoading] = useState<boolean>(true);
+  const [excelModalOpen, setExcelModalOpen] = useState<boolean>(false);
 
   useEffect(() => {
     fetchStats();
@@ -238,12 +241,21 @@ export default function AdminClient() {
                     </div>
                   </div>
                 </CardContent>
-                <CardFooter className="pt-4">
-                  <Button asChild className="w-full">
+                <CardFooter className="pt-4 flex flex-col sm:flex-row gap-2">
+                  <Button asChild className="flex-1">
                     <Link href="/admin/editor" className="flex items-center justify-center gap-2">
                       <span>Buka Editor Web Visual</span>
                       <Icons.arrowRight className="size-4" />
                     </Link>
+                  </Button>
+                  <Button
+                    type="button"
+                    variant="outline"
+                    onClick={() => setExcelModalOpen(true)}
+                    className="border-emerald-500/40 text-emerald-300 hover:bg-emerald-500/10"
+                  >
+                    <FileSpreadsheet className="size-4 mr-1.5" />
+                    <span>Export / Import Excel</span>
                   </Button>
                 </CardFooter>
               </Card>
@@ -325,6 +337,17 @@ export default function AdminClient() {
           </TabsContent>
         </Tabs>
       </PageContainer>
+
+      <SiteContentExcelModal
+        open={excelModalOpen}
+        onClose={() => setExcelModalOpen(false)}
+        onApplied={(updated) => {
+          if (updated?.siteMode?.status) {
+            setSiteMode(updated.siteMode.status);
+          }
+          fetchStats();
+        }}
+      />
     </AdminLayout>
   );
 }

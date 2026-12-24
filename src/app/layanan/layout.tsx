@@ -1,9 +1,16 @@
 import { Suspense } from 'react';
+import { Metadata } from 'next';
+import { getSiteContent } from '@/lib/contentService';
 
-export const metadata = {
-  title: 'SELECO | Konsultan Legalitas, Perizinan, Pajak & Korporasi Indonesia',
-  description: 'PT SELECO SWAKARYA NUSANTARA melalui SELECO menghadirkan layanan konsultasi terintegrasi di bidang perizinan OSS RBA, keimigrasian, perpajakan, pertanahan, dan ketenagakerjaan bagi klien di seluruh Indonesia. #YouBetterWithUs',
-};
+export async function generateMetadata(): Promise<Metadata> {
+  const seo = (getSiteContent() as any)?.seo?.services || {};
+  return {
+    title: seo.metaTitle || 'SELECO | Konsultan Legalitas, Perizinan, Pajak & Korporasi Indonesia',
+    description:
+      seo.metaDescription ||
+      'PT SELECO SWAKARYA NUSANTARA melalui SELECO menghadirkan layanan konsultasi terintegrasi di bidang perizinan OSS RBA, keimigrasian, perpajakan, pertanahan, dan ketenagakerjaan bagi klien di seluruh Indonesia. #YouBetterWithUs',
+  };
+}
 
 export default function LayananLayout({ children }: { children: React.ReactNode }) {
   return (

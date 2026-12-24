@@ -49,6 +49,7 @@ interface ArticlesClientProps {
 export default function ArticlesClient({ initialArticles }: ArticlesClientProps) {
   const { content } = useContent();
   const waNum = content?.global?.whatsappNumber || '6282211020022';
+  const pageInsight = (content as any)?.pages?.insight || {};
 
   const [searchQuery, setSearchQuery] = useState('');
   const [selectedCategory, setSelectedCategory] = useState('all');
@@ -107,18 +108,21 @@ export default function ArticlesClient({ initialArticles }: ArticlesClientProps)
             <div className="max-w-2xl">
               <div className="flex items-center gap-2.5 text-[11px] font-bold uppercase tracking-[0.22em] text-[#dfa82e] mb-2">
                 <span className="w-2 h-2 rounded-full bg-[#dfa82e]" />
-                <span>Sentral Edukasi &amp; Publikasi SELECO</span>
+                <span>{pageInsight.badge || 'Sentral Edukasi & Publikasi SELECO'}</span>
               </div>
               <h1 className="text-3xl sm:text-4xl lg:text-5xl font-serif font-bold text-white leading-tight">
-                Wawasan <span className="font-sans font-bold">&amp;</span> Analisis{' '}
-                <span className="text-[#dfa82e]">
-                  Bisnis <span className="font-sans font-bold">&amp;</span> Regulasi
-                </span>
+                {pageInsight.title || (
+                  <>
+                    Wawasan <span className="font-sans font-bold">&amp;</span> Analisis{' '}
+                    <span className="text-[#dfa82e]">
+                      Bisnis <span className="font-sans font-bold">&amp;</span> Regulasi
+                    </span>
+                  </>
+                )}
               </h1>
               <p className="text-gray-300 text-sm mt-2.5 leading-relaxed font-light">
-                Kajian mendalam seputar legalitas korporasi, perizinan OSS RBA,
-                keimigrasian TKA, kepatuhan pajak, hak atas tanah BPN, hingga
-                manajemen ketenagakerjaan di Indonesia.
+                {pageInsight.description ||
+                  'Kajian mendalam seputar legalitas korporasi, perizinan OSS RBA, keimigrasian TKA, kepatuhan pajak, hak atas tanah BPN, hingga manajemen ketenagakerjaan di Indonesia.'}
               </p>
             </div>
 

@@ -96,7 +96,12 @@ export default function InsightsSection() {
             href="/insight"
             className="inline-flex items-center gap-2 bg-[#0a1420] hover:bg-[#dfa82e] text-white hover:text-[#0a1420] px-7 py-3.5 rounded-lg font-bold text-xs uppercase tracking-widest transition-all"
           >
-            Jelajahi Seluruh Publikasi. <ArrowRight size={15} />
+            <EditableText
+              fieldPath="insights.viewAllText"
+              fallback="Jelajahi Seluruh Publikasi."
+              label="Tombol Lihat Semua Insight"
+            />
+            <ArrowRight size={15} />
           </Link>
         </div>
       </div>
